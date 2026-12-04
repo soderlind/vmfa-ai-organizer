@@ -3,7 +3,7 @@ Contributors: starter
 Donate link: https://developer.yoast.com/blog/real-world-implementation-of-wordpresss-plugin-dependencies-feature/
 Tags: media, folders, ai, organization, virtual folders
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 1.7.0
 Requires PHP: 8.3
 Requires Plugins: virtual-media-folders
