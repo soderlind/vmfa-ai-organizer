@@ -70,7 +70,7 @@
 	</rule>
 
 	<!-- Minimum WordPress version -->
-	<config name="minimum_wp_version" value="6.8"/>
+	<config name="minimum_wp_version" value="7.0"/>
 
 	<!-- Test files -->
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
