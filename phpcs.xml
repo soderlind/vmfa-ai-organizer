@@ -37,17 +37,18 @@
 
 	<!-- PHPCompatibility -->
 	<config name="testVersion" value="8.3-"/>
-	<rule ref="PHPCompatibilityWP"/>
+	<rule ref="PHPCompatibility"/>
 
 	<!-- Allow short array syntax -->
 	<rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
 
-	<!-- Require strict types -->
-	<rule ref="SlevomatCodingStandard.TypeHints.DeclareStrictTypes">
-		<properties>
-			<property name="spacesCountAroundEqualsSign" value="1"/>
-		</properties>
+	<!-- Short ternaries are an intentional idiom here; rewriting them would re-evaluate expressions. -->
+	<rule ref="Universal.Operators.DisallowShortTernary">
+		<exclude-pattern>*</exclude-pattern>
 	</rule>
+
+	<!-- Require strict types -->
+	<rule ref="Generic.PHP.RequireStrictTypes"/>
 
 	<!-- Text domain -->
 	<rule ref="WordPress.WP.I18n">
@@ -72,10 +73,36 @@
 	<config name="minimum_wp_version" value="6.8"/>
 
 	<!-- Test files -->
-	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound">
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<exclude-pattern>/tests/*</exclude-pattern>
 	</rule>
-	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound">
+
+	<!-- Test doubles and WordPress stubs: docblocks, signatures and file structure mirror WP/PHPUnit APIs. -->
+	<rule ref="Squiz.Commenting.FunctionComment.Missing">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting.ClassComment.Missing">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.Commenting.DocComment.MissingShort">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.CodeAnalysis.UnusedFunctionParameter">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Universal.NamingConventions.NoReservedKeywordParameterNames">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.Files.OneObjectStructurePerFile">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Universal.Namespaces.DisallowCurlyBraceSyntax">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Universal.Namespaces.DisallowDeclarationWithoutName">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Universal.Namespaces.OneDeclarationPerFile">
 		<exclude-pattern>/tests/*</exclude-pattern>
 	</rule>
 </ruleset>

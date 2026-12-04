@@ -37,6 +37,13 @@ class GeminiProvider extends AbstractProvider {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed>      $media_metadata    Media metadata.
+	 * @param array<string, int>        $folder_paths      Available folder paths mapped to term IDs.
+	 * @param int                       $max_depth         Maximum folder depth allowed.
+	 * @param bool                      $allow_new_folders Whether new folders can be proposed.
+	 * @param array<string, mixed>|null $image_data        Image data for vision analysis.
+	 * @param array<string>             $suggested_folders Folders already suggested in this scan session.
 	 */
 	public function analyze(
 		array $media_metadata,
@@ -44,16 +51,16 @@ class GeminiProvider extends AbstractProvider {
 		int $max_depth,
 		bool $allow_new_folders,
 		?array $image_data = null,
-		array $suggested_folders = array()
+		array $suggested_folders = []
 	): array {
 		if ( ! $this->is_configured() ) {
-			return array(
+			return [
 				'action'          => 'skip',
 				'folder_id'       => null,
 				'new_folder_path' => null,
 				'confidence'      => 0.0,
 				'reason'          => __( 'Gemini API key not configured.', 'vmfa-ai-organizer' ),
-			);
+			];
 		}
 
 		$api_key = $this->get_setting( 'gemini_key' );
@@ -68,27 +75,27 @@ class GeminiProvider extends AbstractProvider {
 
 		$response = $this->make_request(
 			$url,
-			array(
-				'systemInstruction' => array(
-					'parts' => array(
-						array( 'text' => $this->get_system_prompt() ),
-					),
-				),
-				'contents'         => array(
-					array(
+			[
+				'systemInstruction' => [
+					'parts' => [
+						[ 'text' => $this->get_system_prompt() ],
+					],
+				],
+				'contents'          => [
+					[
 						'parts' => $parts,
-					),
-				),
-				'generationConfig' => array(
+					],
+				],
+				'generationConfig'  => [
 					'maxOutputTokens'  => 500,
 					'temperature'      => 0.3,
 					'responseMimeType' => 'application/json',
-				),
-			)
+				],
+			]
 		);
 
-		if ( ! $response[ 'success' ] ) {
-			return array(
+		if ( ! $response['success'] ) {
+			return [
 				'action'          => 'skip',
 				'folder_id'       => null,
 				'new_folder_path' => null,
@@ -96,32 +103,34 @@ class GeminiProvider extends AbstractProvider {
 				'reason'          => sprintf(
 					/* translators: %s: error message */
 					__( 'Gemini API error: %s', 'vmfa-ai-organizer' ),
-					$response[ 'error' ]
+					$response['error']
 				),
-			);
+			];
 		}
 
-		$content = $response[ 'data' ][ 'candidates' ][ 0 ][ 'content' ][ 'parts' ][ 0 ][ 'text' ] ?? '';
+		$content = $response['data']['candidates'][0]['content']['parts'][0]['text'] ?? '';
 
 		$result = $this->parse_response( $content, $folder_paths );
 
 		// Gemini returns usageMetadata instead of usage.
-		$gemini_usage = $response['data']['usageMetadata'] ?? array();
-		$result['token_usage'] = array(
+		$gemini_usage          = $response['data']['usageMetadata'] ?? [];
+		$result['token_usage'] = [
 			'prompt_tokens'     => (int) ( $gemini_usage['promptTokenCount'] ?? 0 ),
 			'completion_tokens' => (int) ( $gemini_usage['candidatesTokenCount'] ?? 0 ),
 			'total_tokens'      => (int) ( $gemini_usage['totalTokenCount'] ?? 0 ),
-		);
+		];
 
 		return $result;
 	}
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed> $settings Provider settings to test.
 	 */
 	public function test( array $settings ): ?string {
-		$api_key = $settings[ 'gemini_key' ] ?? '';
-		$model   = $settings[ 'gemini_model' ] ?? 'gemini-1.5-flash';
+		$api_key = $settings['gemini_key'] ?? '';
+		$model   = $settings['gemini_model'] ?? 'gemini-1.5-flash';
 
 		if ( empty( $api_key ) ) {
 			return __( 'Gemini API key is required.', 'vmfa-ai-organizer' );
@@ -131,19 +140,19 @@ class GeminiProvider extends AbstractProvider {
 
 		$response = $this->make_request(
 			$url,
-			array(
-				'contents' => array(
-					array(
-						'parts' => array(
-							array( 'text' => 'Say "OK" if you can read this.' ),
-						),
-					),
-				),
-			)
+			[
+				'contents' => [
+					[
+						'parts' => [
+							[ 'text' => 'Say "OK" if you can read this.' ],
+						],
+					],
+				],
+			]
 		);
 
-		if ( ! $response[ 'success' ] ) {
-			return $response[ 'error' ];
+		if ( ! $response['success'] ) {
+			return $response['error'];
 		}
 
 		return null;
@@ -161,12 +170,12 @@ class GeminiProvider extends AbstractProvider {
 	 * {@inheritDoc}
 	 */
 	public function get_available_models(): array {
-		return array(
+		return [
 			'gemini-1.5-flash'    => 'Gemini 1.5 Flash (Fast, Free Tier)',
 			'gemini-1.5-flash-8b' => 'Gemini 1.5 Flash-8B (Fastest)',
 			'gemini-1.5-pro'      => 'Gemini 1.5 Pro (Powerful)',
 			'gemini-2.0-flash'    => 'Gemini 2.0 Flash (Latest)',
-		);
+		];
 	}
 
 	/**
@@ -174,24 +183,24 @@ class GeminiProvider extends AbstractProvider {
 	 *
 	 * For vision-capable models, includes both text and inline image data.
 	 *
-	 * @param string                   $text_prompt The text prompt.
+	 * @param string                    $text_prompt The text prompt.
 	 * @param array<string, mixed>|null $image_data  Image data (base64, mime_type).
 	 * @return array<int, array<string, mixed>> Parts array for Gemini API.
 	 */
 	private function build_gemini_parts( string $text_prompt, ?array $image_data ): array {
-		$parts = array();
+		$parts = [];
 
 		// Add text part.
-		$parts[] = array( 'text' => $text_prompt );
+		$parts[] = [ 'text' => $text_prompt ];
 
 		// Add image part if available.
-		if ( null !== $image_data && ! empty( $image_data[ 'base64' ] ) ) {
-			$parts[] = array(
-				'inline_data' => array(
-					'mime_type' => $image_data[ 'mime_type' ],
-					'data'      => $image_data[ 'base64' ],
-				),
-			);
+		if ( null !== $image_data && ! empty( $image_data['base64'] ) ) {
+			$parts[] = [
+				'inline_data' => [
+					'mime_type' => $image_data['mime_type'],
+					'data'      => $image_data['base64'],
+				],
+			];
 		}
 
 		return $parts;

@@ -61,6 +61,13 @@ class OllamaProvider extends AbstractProvider {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed>      $media_metadata    Media metadata.
+	 * @param array<string, int>        $folder_paths      Available folder paths mapped to term IDs.
+	 * @param int                       $max_depth         Maximum folder depth allowed.
+	 * @param bool                      $allow_new_folders Whether new folders can be proposed.
+	 * @param array<string, mixed>|null $image_data        Image data for vision analysis.
+	 * @param array<string>             $suggested_folders Folders already suggested in this scan session.
 	 */
 	public function analyze(
 		array $media_metadata,
@@ -68,16 +75,16 @@ class OllamaProvider extends AbstractProvider {
 		int $max_depth,
 		bool $allow_new_folders,
 		?array $image_data = null,
-		array $suggested_folders = array()
+		array $suggested_folders = []
 	): array {
 		if ( ! $this->is_configured() ) {
-			return array(
+			return [
 				'action'          => 'skip',
 				'folder_id'       => null,
 				'new_folder_path' => null,
 				'confidence'      => 0.0,
 				'reason'          => __( 'Ollama is not configured or not running.', 'vmfa-ai-organizer' ),
-			);
+			];
 		}
 
 		$base_url = $this->get_setting( 'ollama_url' ) ?: self::DEFAULT_URL;
@@ -86,42 +93,42 @@ class OllamaProvider extends AbstractProvider {
 		$user_prompt = $this->build_user_prompt( $media_metadata, $folder_paths, $max_depth, $allow_new_folders, $suggested_folders );
 
 		// Build user message - Ollama vision uses 'images' array.
-		$user_message = array(
+		$user_message = [
 			'role'    => 'user',
 			'content' => $user_prompt,
-		);
+		];
 
 		// Add images for vision-capable models like llava.
-		if ( null !== $image_data && ! empty( $image_data[ 'base64' ] ) ) {
-			$user_message[ 'images' ] = array( $image_data[ 'base64' ] );
+		if ( null !== $image_data && ! empty( $image_data['base64'] ) ) {
+			$user_message['images'] = [ $image_data['base64'] ];
 		}
 
 		// Define JSON schema for structured output - forces valid JSON response.
 		$json_schema                                        = $this->get_basic_result_json_schema();
-		$json_schema[ 'properties' ][ 'reason' ][ 'description' ] = 'Brief explanation, max 2 sentences';
+		$json_schema['properties']['reason']['description'] = 'Brief explanation, max 2 sentences';
 
 		$response = $this->make_request(
 			rtrim( $base_url, '/' ) . '/api/chat',
-			array(
+			[
 				'model'    => $model,
-				'messages' => array(
-					array(
+				'messages' => [
+					[
 						'role'    => 'system',
 						'content' => $this->get_system_prompt(),
-					),
+					],
 					$user_message,
-				),
+				],
 				'stream'   => false,
 				'format'   => $json_schema,
-				'options'  => array(
+				'options'  => [
 					'temperature' => 0.3,
 					'num_predict' => 300,
-				),
-			)
+				],
+			]
 		);
 
-		if ( ! $response[ 'success' ] ) {
-			return array(
+		if ( ! $response['success'] ) {
+			return [
 				'action'          => 'skip',
 				'folder_id'       => null,
 				'new_folder_path' => null,
@@ -129,37 +136,39 @@ class OllamaProvider extends AbstractProvider {
 				'reason'          => sprintf(
 					/* translators: %s: error message */
 					__( 'Ollama error: %s', 'vmfa-ai-organizer' ),
-					$response[ 'error' ]
+					$response['error']
 				),
-			);
+			];
 		}
 
-		$content = $response[ 'data' ][ 'message' ][ 'content' ] ?? '';
+		$content = $response['data']['message']['content'] ?? '';
 
 		$result = $this->parse_response( $content, $folder_paths );
 
 		// Ollama returns eval_count / prompt_eval_count instead of standard usage.
-		$ollama_data = $response['data'] ?? array();
-		$result['token_usage'] = array(
+		$ollama_data           = $response['data'] ?? [];
+		$result['token_usage'] = [
 			'prompt_tokens'     => (int) ( $ollama_data['prompt_eval_count'] ?? 0 ),
 			'completion_tokens' => (int) ( $ollama_data['eval_count'] ?? 0 ),
 			'total_tokens'      => (int) ( $ollama_data['prompt_eval_count'] ?? 0 ) + (int) ( $ollama_data['eval_count'] ?? 0 ),
-		);
+		];
 
 		return $result;
 	}
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed> $settings Provider settings to test.
 	 */
 	public function test( array $settings ): ?string {
-		$base_url = $settings[ 'ollama_url' ] ?? self::DEFAULT_URL;
-		$model    = $settings[ 'ollama_model' ] ?? 'llama3.2-vision:latest';
+		$base_url = $settings['ollama_url'] ?? self::DEFAULT_URL;
+		$model    = $settings['ollama_model'] ?? 'llama3.2-vision:latest';
 
 		// First check if Ollama is running.
 		$ping_response = wp_remote_get(
 			rtrim( $base_url, '/' ) . '/api/tags',
-			array( 'timeout' => 5 )
+			[ 'timeout' => 5 ]
 		);
 
 		if ( is_wp_error( $ping_response ) ) {
@@ -178,7 +187,7 @@ class OllamaProvider extends AbstractProvider {
 		// Check if model is available.
 		$body   = wp_remote_retrieve_body( $ping_response );
 		$data   = json_decode( $body, true );
-		$models = array_column( $data[ 'models' ] ?? array(), 'name' );
+		$models = array_column( $data['models'] ?? [], 'name' );
 
 		// Model names may include :latest suffix.
 		// Check for exact match or match with common suffixes like ":latest".
@@ -195,8 +204,8 @@ class OllamaProvider extends AbstractProvider {
 				break;
 			}
 			// Match base name without tag (e.g., "llama3.2:latest" matches "llama3.2:latest").
-			$base_model     = explode( ':', $model )[ 0 ];
-			$base_available = explode( ':', $available_model )[ 0 ];
+			$base_model     = explode( ':', $model )[0];
+			$base_available = explode( ':', $available_model )[0];
 			if ( $base_model === $base_available ) {
 				$model_found = true;
 				break;
@@ -229,7 +238,7 @@ class OllamaProvider extends AbstractProvider {
 		// Quick check if Ollama is running.
 		$response = wp_remote_get(
 			rtrim( $base_url, '/' ) . '/api/tags',
-			array( 'timeout' => 2 )
+			[ 'timeout' => 2 ]
 		);
 
 		$this->is_configured_cache = ! is_wp_error( $response ) && 200 === wp_remote_retrieve_response_code( $response );
@@ -241,7 +250,7 @@ class OllamaProvider extends AbstractProvider {
 	 * {@inheritDoc}
 	 */
 	public function get_available_models(): array {
-		return array(
+		return [
 			// Vision-capable models (recommended for image analysis).
 			'llama3.2-vision' => 'Llama 3.2 Vision (11B) - Recommended',
 			'llava'           => 'LLaVA (7B) - Vision',
@@ -258,6 +267,6 @@ class OllamaProvider extends AbstractProvider {
 			'phi3'            => 'Phi-3 (3.8B) - Text only',
 			'gemma2'          => 'Gemma 2 (9B) - Text only',
 			'qwen2.5'         => 'Qwen 2.5 (7B) - Text only',
-		);
+		];
 	}
 }

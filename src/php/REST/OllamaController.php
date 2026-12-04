@@ -31,7 +31,7 @@ class OllamaController {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+		add_action( 'rest_api_init', [ $this, 'register_routes' ] );
 	}
 
 	/**
@@ -43,18 +43,18 @@ class OllamaController {
 		register_rest_route(
 			$this->namespace,
 			'/ollama-models',
-			array(
+			[
 				'methods'             => 'POST',
-				'callback'            => array( $this, 'get_models' ),
-				'permission_callback' => array( $this, 'check_permission' ),
-				'args'                => array(
-					'endpoint' => array(
+				'callback'            => [ $this, 'get_models' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+				'args'                => [
+					'endpoint' => [
 						'type'              => 'string',
 						'required'          => true,
 						'sanitize_callback' => 'esc_url_raw',
-					),
-				),
-			)
+					],
+				],
+			]
 		);
 	}
 
@@ -80,10 +80,10 @@ class OllamaController {
 
 		if ( empty( $endpoint ) ) {
 			return new \WP_REST_Response(
-				array(
+				[
 					'error'  => __( 'Endpoint is required.', 'vmfa-ai-organizer' ),
-					'models' => array(),
-				),
+					'models' => [],
+				],
 				400
 			);
 		}
@@ -92,18 +92,18 @@ class OllamaController {
 
 		$tags_response = wp_remote_get(
 			$base_url . '/api/tags',
-			array(
-				'headers' => array( 'Content-Type' => 'application/json' ),
+			[
+				'headers' => [ 'Content-Type' => 'application/json' ],
 				'timeout' => 10,
-			)
+			]
 		);
 
 		if ( is_wp_error( $tags_response ) ) {
 			return new \WP_REST_Response(
-				array(
+				[
 					'error'  => $tags_response->get_error_message(),
-					'models' => array(),
-				),
+					'models' => [],
+				],
 				200
 			);
 		}
@@ -111,14 +111,14 @@ class OllamaController {
 		$code = wp_remote_retrieve_response_code( $tags_response );
 		if ( $code < 200 || $code >= 300 ) {
 			return new \WP_REST_Response(
-				array(
+				[
 					'error'  => sprintf(
 						/* translators: %d: HTTP status code */
 						__( 'HTTP %d: Unable to fetch models', 'vmfa-ai-organizer' ),
 						$code
 					),
-					'models' => array(),
-				),
+					'models' => [],
+				],
 				200
 			);
 		}
@@ -126,11 +126,11 @@ class OllamaController {
 		$body = wp_remote_retrieve_body( $tags_response );
 		$data = json_decode( $body, true );
 
-		$names = array();
-		if ( isset( $data[ 'models' ] ) && is_array( $data[ 'models' ] ) ) {
-			foreach ( $data[ 'models' ] as $model ) {
-				if ( is_array( $model ) && isset( $model[ 'name' ] ) && is_string( $model[ 'name' ] ) ) {
-					$names[] = $model[ 'name' ];
+		$names = [];
+		if ( isset( $data['models'] ) && is_array( $data['models'] ) ) {
+			foreach ( $data['models'] as $model ) {
+				if ( is_array( $model ) && isset( $model['name'] ) && is_string( $model['name'] ) ) {
+					$names[] = $model['name'];
 				}
 			}
 		}
@@ -140,18 +140,18 @@ class OllamaController {
 
 		$models = array_map(
 			static function ( string $name ): array {
-				return array(
+				return [
 					'id'   => $name,
 					'name' => $name,
-				);
+				];
 			},
 			$names
 		);
 
 		return new \WP_REST_Response(
-			array(
+			[
 				'models' => $models,
-			),
+			],
 			200
 		);
 	}

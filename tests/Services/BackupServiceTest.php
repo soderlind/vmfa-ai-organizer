@@ -61,8 +61,14 @@ class BackupServiceTest extends BrainMonkeyTestCase {
 			[
 				'vmfo_reorganize_backup' => [
 					'folders'     => [
-						[ 'term_id' => 1, 'name' => 'Photos' ],
-						[ 'term_id' => 2, 'name' => 'Documents' ],
+						[
+							'term_id' => 1,
+							'name'    => 'Photos',
+						],
+						[
+							'term_id' => 2,
+							'name'    => 'Documents',
+						],
 					],
 					'assignments' => [
 						1 => [ 10, 11 ],

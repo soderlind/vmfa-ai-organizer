@@ -36,22 +36,22 @@ class BackupService {
 
 		// Get all folders with hierarchy.
 		$terms = get_terms(
-			array(
+			[
 				'taxonomy'   => self::TAXONOMY,
 				'hide_empty' => false,
-			)
+			]
 		);
 
-		$folders = array();
+		$folders = [];
 		if ( ! is_wp_error( $terms ) && ! empty( $terms ) ) {
 			foreach ( $terms as $term ) {
-				$folders[] = array(
+				$folders[] = [
 					'term_id' => $term->term_id,
 					'name'    => $term->name,
 					'slug'    => $term->slug,
 					'parent'  => $term->parent,
 					'order'   => get_term_meta( $term->term_id, 'vmfo_order', true ),
-				);
+				];
 			}
 		}
 
@@ -68,12 +68,12 @@ class BackupService {
 			ARRAY_A
 		);
 
-		$backup = array(
+		$backup = [
 			'folders'     => $folders,
-			'assignments' => $assignments ?: array(),
+			'assignments' => $assignments ?: [],
 			'timestamp'   => time(),
 			'version'     => VMFA_AI_ORGANIZER_VERSION,
-		);
+		];
 
 		return update_option( self::BACKUP_OPTION, $backup, false );
 	}
@@ -103,22 +103,22 @@ class BackupService {
 		$backup = get_option( self::BACKUP_OPTION );
 
 		if ( empty( $backup ) || ! is_array( $backup ) ) {
-			return array(
+			return [
 				'exists'           => false,
 				'timestamp'        => null,
 				'folder_count'     => 0,
 				'assignment_count' => 0,
 				'version'          => null,
-			);
+			];
 		}
 
-		return array(
+		return [
 			'exists'           => true,
-			'timestamp'        => $backup[ 'timestamp' ] ?? null,
-			'folder_count'     => count( $backup[ 'folders' ] ?? array() ),
-			'assignment_count' => count( $backup[ 'assignments' ] ?? array() ),
-			'version'          => $backup[ 'version' ] ?? null,
-		);
+			'timestamp'        => $backup['timestamp'] ?? null,
+			'folder_count'     => count( $backup['folders'] ?? [] ),
+			'assignment_count' => count( $backup['assignments'] ?? [] ),
+			'version'          => $backup['version'] ?? null,
+		];
 	}
 
 	/**
@@ -135,27 +135,27 @@ class BackupService {
 		$backup = get_option( self::BACKUP_OPTION );
 
 		if ( empty( $backup ) || ! is_array( $backup ) ) {
-			return array(
+			return [
 				'success'              => false,
 				'folders_restored'     => 0,
 				'assignments_restored' => 0,
 				'error'                => __( 'No backup found.', 'vmfa-ai-organizer' ),
-			);
+			];
 		}
 
 		// First, remove all current folders and assignments.
 		$this->remove_all_folders();
 
 		// Map old term IDs to new term IDs.
-		$id_map = array();
+		$id_map = [];
 
 		// Restore folders, respecting hierarchy.
 		// Sort by parent to ensure parents are created first.
-		$folders = $backup[ 'folders' ] ?? array();
+		$folders = $backup['folders'] ?? [];
 		usort(
 			$folders,
 			function ( $a, $b ) {
-				return $a[ 'parent' ] <=> $b[ 'parent' ];
+				return $a['parent'] <=> $b['parent'];
 			}
 		);
 
@@ -164,26 +164,26 @@ class BackupService {
 			$parent_id = 0;
 
 			// Map old parent ID to new parent ID.
-			if ( $folder[ 'parent' ] > 0 && isset( $id_map[ $folder[ 'parent' ] ] ) ) {
-				$parent_id = $id_map[ $folder[ 'parent' ] ];
+			if ( $folder['parent'] > 0 && isset( $id_map[ $folder['parent'] ] ) ) {
+				$parent_id = $id_map[ $folder['parent'] ];
 			}
 
 			$result = wp_insert_term(
-				$folder[ 'name' ],
+				$folder['name'],
 				self::TAXONOMY,
-				array(
-					'slug'   => $folder[ 'slug' ],
+				[
+					'slug'   => $folder['slug'],
 					'parent' => $parent_id,
-				)
+				]
 			);
 
 			if ( ! is_wp_error( $result ) ) {
-				$new_id                       = $result[ 'term_id' ];
-				$id_map[ $folder[ 'term_id' ] ] = $new_id;
+				$new_id                       = $result['term_id'];
+				$id_map[ $folder['term_id'] ] = $new_id;
 
 				// Restore order metadata.
-				if ( isset( $folder[ 'order' ] ) && '' !== $folder[ 'order' ] ) {
-					update_term_meta( $new_id, 'vmfo_order', $folder[ 'order' ] );
+				if ( isset( $folder['order'] ) && '' !== $folder['order'] ) {
+					update_term_meta( $new_id, 'vmfo_order', $folder['order'] );
 				}
 
 				++$folders_restored;
@@ -191,12 +191,12 @@ class BackupService {
 		}
 
 		// Restore assignments.
-		$assignments          = $backup[ 'assignments' ] ?? array();
+		$assignments          = $backup['assignments'] ?? [];
 		$assignments_restored = 0;
 
 		foreach ( $assignments as $assignment ) {
-			$attachment_id = (int) $assignment[ 'object_id' ];
-			$old_term_id   = (int) $assignment[ 'term_id' ];
+			$attachment_id = (int) $assignment['object_id'];
+			$old_term_id   = (int) $assignment['term_id'];
 
 			// Map old term ID to new term ID.
 			if ( ! isset( $id_map[ $old_term_id ] ) ) {
@@ -205,19 +205,19 @@ class BackupService {
 
 			$new_term_id = $id_map[ $old_term_id ];
 
-			$result = wp_set_object_terms( $attachment_id, array( $new_term_id ), self::TAXONOMY, true );
+			$result = wp_set_object_terms( $attachment_id, [ $new_term_id ], self::TAXONOMY, true );
 
 			if ( ! is_wp_error( $result ) ) {
 				++$assignments_restored;
 			}
 		}
 
-		return array(
+		return [
 			'success'              => true,
 			'folders_restored'     => $folders_restored,
 			'assignments_restored' => $assignments_restored,
 			'error'                => null,
-		);
+		];
 	}
 
 	/**
@@ -242,7 +242,7 @@ class BackupService {
 
 		$count = 0;
 		foreach ( $attachment_ids as $attachment_id ) {
-			wp_set_object_terms( (int) $attachment_id, array(), self::TAXONOMY );
+			wp_set_object_terms( (int) $attachment_id, [], self::TAXONOMY );
 			++$count;
 		}
 
@@ -260,11 +260,11 @@ class BackupService {
 
 		// Get all folder term IDs.
 		$terms = get_terms(
-			array(
+			[
 				'taxonomy'   => self::TAXONOMY,
 				'hide_empty' => false,
 				'fields'     => 'ids',
-			)
+			]
 		);
 
 		if ( is_wp_error( $terms ) || empty( $terms ) ) {

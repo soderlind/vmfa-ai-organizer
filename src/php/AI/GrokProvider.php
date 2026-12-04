@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 class GrokProvider extends AbstractProvider {
 
 	/**
-	 * xAI API endpoint.
+	 * The xAI API endpoint.
 	 */
 	private const API_URL = 'https://api.x.ai/v1/chat/completions';
 
@@ -37,6 +37,13 @@ class GrokProvider extends AbstractProvider {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed>      $media_metadata    Media metadata.
+	 * @param array<string, int>        $folder_paths      Available folder paths mapped to term IDs.
+	 * @param int                       $max_depth         Maximum folder depth allowed.
+	 * @param bool                      $allow_new_folders Whether new folders can be proposed.
+	 * @param array<string, mixed>|null $image_data        Image data for vision analysis.
+	 * @param array<string>             $suggested_folders Folders already suggested in this scan session.
 	 */
 	public function analyze(
 		array $media_metadata,
@@ -44,16 +51,16 @@ class GrokProvider extends AbstractProvider {
 		int $max_depth,
 		bool $allow_new_folders,
 		?array $image_data = null,
-		array $suggested_folders = array()
+		array $suggested_folders = []
 	): array {
 		if ( ! $this->is_configured() ) {
-			return array(
+			return [
 				'action'          => 'skip',
 				'folder_id'       => null,
 				'new_folder_path' => null,
 				'confidence'      => 0.0,
 				'reason'          => __( 'Grok API key not configured.', 'vmfa-ai-organizer' ),
-			);
+			];
 		}
 
 		$api_key = $this->get_setting( 'grok_key' );
@@ -67,13 +74,13 @@ class GrokProvider extends AbstractProvider {
 		$response = $this->make_request(
 			self::API_URL,
 			$this->build_openai_compatible_chat_body( $model, $user_content, 500, 0.3 ),
-			array(
+			[
 				'Authorization' => "Bearer {$api_key}",
-			)
+			]
 		);
 
-		if ( ! $response[ 'success' ] ) {
-			return array(
+		if ( ! $response['success'] ) {
+			return [
 				'action'          => 'skip',
 				'folder_id'       => null,
 				'new_folder_path' => null,
@@ -81,12 +88,12 @@ class GrokProvider extends AbstractProvider {
 				'reason'          => sprintf(
 					/* translators: %s: error message */
 					__( 'Grok API error: %s', 'vmfa-ai-organizer' ),
-					$response[ 'error' ]
+					$response['error']
 				),
-			);
+			];
 		}
 
-		$content = $response[ 'data' ][ 'choices' ][ 0 ][ 'message' ][ 'content' ] ?? '';
+		$content = $response['data']['choices'][0]['message']['content'] ?? '';
 
 		$result                = $this->parse_response( $content, $folder_paths );
 		$result['token_usage'] = $this->extract_token_usage( $response['data'] );
@@ -96,10 +103,12 @@ class GrokProvider extends AbstractProvider {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed> $settings Provider settings to test.
 	 */
 	public function test( array $settings ): ?string {
-		$api_key = $settings[ 'grok_key' ] ?? '';
-		$model   = $settings[ 'grok_model' ] ?? 'grok-beta';
+		$api_key = $settings['grok_key'] ?? '';
+		$model   = $settings['grok_model'] ?? 'grok-beta';
 
 		if ( empty( $api_key ) ) {
 			return __( 'Grok API key is required.', 'vmfa-ai-organizer' );
@@ -107,23 +116,23 @@ class GrokProvider extends AbstractProvider {
 
 		$response = $this->make_request(
 			self::API_URL,
-			array(
+			[
 				'model'      => $model,
-				'messages'   => array(
-					array(
+				'messages'   => [
+					[
 						'role'    => 'user',
 						'content' => 'Say "OK" if you can read this.',
-					),
-				),
+					],
+				],
 				'max_tokens' => 10,
-			),
-			array(
+			],
+			[
 				'Authorization' => "Bearer {$api_key}",
-			)
+			]
 		);
 
-		if ( ! $response[ 'success' ] ) {
-			return $response[ 'error' ];
+		if ( ! $response['success'] ) {
+			return $response['error'];
 		}
 
 		return null;
@@ -141,10 +150,10 @@ class GrokProvider extends AbstractProvider {
 	 * {@inheritDoc}
 	 */
 	public function get_available_models(): array {
-		return array(
+		return [
 			'grok-beta'   => 'Grok Beta',
 			'grok-2'      => 'Grok 2',
 			'grok-2-mini' => 'Grok 2 Mini',
-		);
+		];
 	}
 }

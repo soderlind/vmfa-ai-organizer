@@ -52,7 +52,7 @@ class WordPressAIProvider extends AbstractProvider {
 
 		try {
 			return wp_ai_client_prompt( 'test' )->is_supported_for_text_generation();
-		} catch (\Exception $e) {
+		} catch ( \Exception $e ) {
 			return false;
 		}
 	}
@@ -61,7 +61,7 @@ class WordPressAIProvider extends AbstractProvider {
 	 * {@inheritDoc}
 	 */
 	public function get_name(): string {
-		return 'wordpress';
+		return 'WordPress';
 	}
 
 	/**
@@ -73,6 +73,13 @@ class WordPressAIProvider extends AbstractProvider {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed>      $media_metadata    Media metadata.
+	 * @param array<string, int>        $folder_paths      Available folder paths mapped to term IDs.
+	 * @param int                       $max_depth         Maximum folder depth allowed.
+	 * @param bool                      $allow_new_folders Whether new folders can be proposed.
+	 * @param array<string, mixed>|null $image_data        Image data for vision analysis.
+	 * @param array<string>             $suggested_folders Folders already suggested in this scan session.
 	 */
 	public function analyze(
 		array $media_metadata,
@@ -80,10 +87,10 @@ class WordPressAIProvider extends AbstractProvider {
 		int $max_depth,
 		bool $allow_new_folders,
 		?array $image_data = null,
-		array $suggested_folders = array()
+		array $suggested_folders = []
 	): array {
 		if ( ! $this->is_configured() ) {
-			return array(
+			return [
 				'action'          => 'skip',
 				'folder_id'       => null,
 				'new_folder_path' => null,
@@ -93,7 +100,7 @@ class WordPressAIProvider extends AbstractProvider {
 					__( 'No AI connectors configured. Configure at %s', 'vmfa-ai-organizer' ),
 					admin_url( self::CONNECTORS_URL )
 				),
-			);
+			];
 		}
 
 		$system_prompt = $this->get_system_prompt();
@@ -109,14 +116,14 @@ class WordPressAIProvider extends AbstractProvider {
 			// Attach image if available.
 			if ( $image_data ) {
 				$image_string = $this->format_image_data( $image_data );
-				$mime_type    = $image_data[ 'mime_type' ] ?? null;
+				$mime_type    = $image_data['mime_type'] ?? null;
 				$builder      = $builder->with_file( $image_string, $mime_type );
 			}
 
 			$result = $builder->generate_text_result();
 
 			if ( is_wp_error( $result ) ) {
-				return array(
+				return [
 					'action'          => 'skip',
 					'folder_id'       => null,
 					'new_folder_path' => null,
@@ -126,7 +133,7 @@ class WordPressAIProvider extends AbstractProvider {
 						__( 'WordPress AI error: %s', 'vmfa-ai-organizer' ),
 						$result->get_error_message()
 					),
-				);
+				];
 			}
 
 			// Extract text from the first candidate's first text part.
@@ -143,14 +150,14 @@ class WordPressAIProvider extends AbstractProvider {
 			}
 
 			// Extract token usage from the result DTO.
-			$token_usage = array();
+			$token_usage = [];
 			$usage       = $result->getTokenUsage();
 			if ( $usage ) {
-				$token_usage = array(
+				$token_usage = [
 					'prompt_tokens'     => $usage->getPromptTokens(),
 					'completion_tokens' => $usage->getCompletionTokens(),
 					'total_tokens'      => $usage->getTotalTokens(),
-				);
+				];
 			}
 
 			$parsed = $this->parse_response( $text, $folder_paths );
@@ -159,8 +166,8 @@ class WordPressAIProvider extends AbstractProvider {
 			}
 
 			return $parsed;
-		} catch (\Exception $e) {
-			return array(
+		} catch ( \Exception $e ) {
+			return [
 				'action'          => 'skip',
 				'folder_id'       => null,
 				'new_folder_path' => null,
@@ -170,7 +177,7 @@ class WordPressAIProvider extends AbstractProvider {
 					__( 'WordPress AI exception: %s', 'vmfa-ai-organizer' ),
 					$e->getMessage()
 				),
-			);
+			];
 		}
 	}
 
@@ -183,15 +190,17 @@ class WordPressAIProvider extends AbstractProvider {
 	 * @return string Data URI or URL string.
 	 */
 	private function format_image_data( array $image_data ): string {
-		if ( ! empty( $image_data[ 'base64' ] ) && ! empty( $image_data[ 'mime_type' ] ) ) {
-			return 'data:' . $image_data[ 'mime_type' ] . ';base64,' . $image_data[ 'base64' ];
+		if ( ! empty( $image_data['base64'] ) && ! empty( $image_data['mime_type'] ) ) {
+			return 'data:' . $image_data['mime_type'] . ';base64,' . $image_data['base64'];
 		}
 
-		return $image_data[ 'url' ] ?? '';
+		return $image_data['url'] ?? '';
 	}
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed> $settings Provider settings to test.
 	 */
 	public function test( array $settings ): ?string {
 		if ( ! self::is_available() ) {
@@ -216,7 +225,7 @@ class WordPressAIProvider extends AbstractProvider {
 			}
 
 			return null;
-		} catch (\Exception $e) {
+		} catch ( \Exception $e ) {
 			return $e->getMessage();
 		}
 	}
@@ -233,8 +242,8 @@ class WordPressAIProvider extends AbstractProvider {
 	 */
 	public function get_available_models(): array {
 		// The WordPress AI Client handles model selection internally via Connectors.
-		return array(
+		return [
 			'default' => __( 'Default (configured in Connectors)', 'vmfa-ai-organizer' ),
-		);
+		];
 	}
 }

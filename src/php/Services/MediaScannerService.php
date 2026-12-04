@@ -31,7 +31,7 @@ class MediaScannerService {
 	 */
 	private function with_scan_locale( callable $callback ): mixed {
 		$progress = $this->get_progress();
-		$locale   = (string) ( $progress[ 'locale' ] ?? '' );
+		$locale   = (string) ( $progress['locale'] ?? '' );
 
 		if ( '' === $locale ) {
 			return $callback();
@@ -69,7 +69,7 @@ class MediaScannerService {
 	 *
 	 * @var array<string>
 	 */
-	private const VALID_MODES = array( 'organize_unassigned', 'reanalyze_all', 'reorganize_all' );
+	private const VALID_MODES = [ 'organize_unassigned', 'reanalyze_all', 'reorganize_all' ];
 
 	/**
 	 * Get the valid scan modes.
@@ -136,7 +136,7 @@ class MediaScannerService {
 	 * @param int    $timestamp When to run (unix timestamp). Defaults to now.
 	 * @return bool True if the action was scheduled.
 	 */
-	private function schedule_single_action( string $hook, array $args = array(), int $timestamp = 0 ): bool {
+	private function schedule_single_action( string $hook, array $args = [], int $timestamp = 0 ): bool {
 		$when = $timestamp > 0 ? $timestamp : time();
 
 		// Attempt to load Action Scheduler if it's bundled but not yet initialized.
@@ -167,11 +167,11 @@ class MediaScannerService {
 	 */
 	private function mark_scan_error( string $message ): void {
 		$this->update_progress(
-			array(
+			[
 				'status'       => 'error',
 				'error'        => $message,
 				'completed_at' => time(),
-			)
+			]
 		);
 	}
 
@@ -215,10 +215,10 @@ class MediaScannerService {
 	 * @return void
 	 */
 	public function register_hooks(): void {
-		add_action( 'vmfa_process_media_batch', array( $this, 'process_batch' ), 10, 3 );
-		add_action( 'vmfa_apply_assignments', array( $this, 'apply_assignments' ) );
-		add_action( 'vmfa_finalize_scan', array( $this, 'finalize_scan' ) );
-		add_action( 'vmfa_cleanup_folders', array( $this, 'cleanup_folders' ) );
+		add_action( 'vmfa_process_media_batch', [ $this, 'process_batch' ], 10, 3 );
+		add_action( 'vmfa_apply_assignments', [ $this, 'apply_assignments' ] );
+		add_action( 'vmfa_finalize_scan', [ $this, 'finalize_scan' ] );
+		add_action( 'vmfa_cleanup_folders', [ $this, 'cleanup_folders' ] );
 	}
 
 	/**
@@ -231,10 +231,10 @@ class MediaScannerService {
 	public function start_scan( string $mode, bool $dry_run = false ): array {
 		// Check if AI provider is configured.
 		if ( ! $this->analysis_service->is_provider_configured() ) {
-			return array(
+			return [
 				'success' => false,
 				'message' => __( 'No AI provider configured. Please configure an AI provider in the AI Provider settings tab before scanning.', 'vmfa-ai-organizer' ),
-			);
+			];
 		}
 
 		$already_running_error = $this->get_already_running_error();
@@ -244,20 +244,20 @@ class MediaScannerService {
 
 		// Validate mode.
 		if ( ! $this->is_valid_mode( $mode ) ) {
-			return array(
+			return [
 				'success' => false,
 				'message' => __( 'Invalid scan mode.', 'vmfa-ai-organizer' ),
-			);
+			];
 		}
 
 		// Get attachment IDs based on mode.
 		$attachment_ids = $this->get_attachment_ids_for_mode( $mode );
 
 		if ( empty( $attachment_ids ) ) {
-			return array(
+			return [
 				'success' => false,
 				'message' => __( 'No media files found to process.', 'vmfa-ai-organizer' ),
-			);
+			];
 		}
 
 		$this->run_reorganize_all_preflight_for_scan_start( $mode, $dry_run );
@@ -284,13 +284,13 @@ class MediaScannerService {
 			delete_option( 'vmfa_scan_attachment_ids' );
 			delete_option( self::PENDING_RESULTS_OPTION );
 
-			return array(
+			return [
 				'success' => false,
 				'message' => $message,
-			);
+			];
 		}
 
-		return array(
+		return [
 			'success' => true,
 			'message' => sprintf(
 				/* translators: %d: number of media files */
@@ -298,7 +298,7 @@ class MediaScannerService {
 				count( $attachment_ids )
 			),
 			'total'   => count( $attachment_ids ),
-		);
+		];
 	}
 
 	/**
@@ -311,7 +311,7 @@ class MediaScannerService {
 			function (): void {
 				$progress = $this->get_progress();
 
-				if ( 'reorganize_all' !== $progress[ 'mode' ] ) {
+				if ( 'reorganize_all' !== $progress['mode'] ) {
 					return;
 				}
 
@@ -324,7 +324,7 @@ class MediaScannerService {
 				// Clear session-suggested folders for fresh start.
 				delete_option( 'vmfa_session_suggested_folders' );
 
-				if ( ! $this->schedule_first_batch( (bool) ( $progress[ 'dry_run' ] ?? false ), $this->get_batch_size() ) ) {
+				if ( ! $this->schedule_first_batch( (bool) ( $progress['dry_run'] ?? false ), $this->get_batch_size() ) ) {
 					$this->mark_scan_error( __( 'Unable to schedule first batch. Please ensure WP-Cron is enabled or install Action Scheduler.', 'vmfa-ai-organizer' ) );
 				}
 			}
@@ -341,24 +341,24 @@ class MediaScannerService {
 	 */
 	public function process_batch( int $batch_number, int $batch_size, bool $dry_run ): void {
 		$this->with_scan_locale(
-			function () use ($batch_number, $batch_size, $dry_run): void {
-				$attachment_ids = get_option( 'vmfa_scan_attachment_ids', array() );
+			function () use ( $batch_number, $batch_size, $dry_run ): void {
+				$attachment_ids = get_option( 'vmfa_scan_attachment_ids', [] );
 				$progress       = $this->get_progress();
 
-				if ( empty( $attachment_ids ) || 'running' !== $progress[ 'status' ] ) {
+				if ( empty( $attachment_ids ) || 'running' !== $progress['status'] ) {
 					return;
 				}
 
 				// Safety check: if already processed all items, finalize.
 				$total = count( $attachment_ids );
-				if ( $progress[ 'processed' ] >= $total ) {
+				if ( $progress['processed'] >= $total ) {
 					$this->schedule_completion( $dry_run );
 					return;
 				}
 
 				// Get batch of IDs based on what's already processed, not batch number.
 				// This prevents issues with duplicate action scheduler runs.
-				$batch_ids = array_slice( $attachment_ids, $progress[ 'processed' ], $batch_size );
+				$batch_ids = array_slice( $attachment_ids, $progress['processed'], $batch_size );
 
 				if ( empty( $batch_ids ) ) {
 					// No more batches, finalize.
@@ -371,20 +371,20 @@ class MediaScannerService {
 				$this->analysis_service->get_folder_paths( true );
 
 				// Process each attachment in batch.
-				$batch_results   = array();
-				$pending_results = get_option( self::PENDING_RESULTS_OPTION, array() );
-				$dryrun_cache    = $dry_run ? get_option( self::DRYRUN_CACHE_OPTION, array() ) : array();
-				$batch_token_usage = array(
+				$batch_results     = [];
+				$pending_results   = get_option( self::PENDING_RESULTS_OPTION, [] );
+				$dryrun_cache      = $dry_run ? get_option( self::DRYRUN_CACHE_OPTION, [] ) : [];
+				$batch_token_usage = [
 					'prompt_tokens'     => 0,
 					'completion_tokens' => 0,
 					'total_tokens'      => 0,
-				);
-				$batch_cache_hits = 0;
+				];
+				$batch_cache_hits  = 0;
 
 				foreach ( $batch_ids as $attachment_id ) {
 					// Check for cancellation between each item.
 					$current_progress = $this->get_progress();
-					if ( 'running' !== $current_progress[ 'status' ] ) {
+					if ( 'running' !== $current_progress['status'] ) {
 						// Scan was cancelled, stop processing.
 						return;
 					}
@@ -393,10 +393,10 @@ class MediaScannerService {
 					$attachment      = get_post( $attachment_id );
 					$attachment_name = $attachment ? basename( get_attached_file( $attachment_id ) ?: $attachment->post_title ) : '';
 					$this->update_progress(
-						array(
+						[
 							'current_item'  => (int) $attachment_id,
 							'current_title' => $attachment_name,
-						)
+						]
 					);
 
 					$result          = $this->analysis_service->analyze_media( (int) $attachment_id );
@@ -415,12 +415,12 @@ class MediaScannerService {
 					}
 
 					// Store pending result for later application.
-					if ( ! $dry_run && in_array( $result[ 'action' ], array( 'assign', 'create' ), true ) ) {
+					if ( ! $dry_run && in_array( $result['action'], [ 'assign', 'create' ], true ) ) {
 						$pending_results[] = $result;
 					}
 
 					// Cache ALL actionable results during dry-run for later application.
-					if ( $dry_run && in_array( $result[ 'action' ], array( 'assign', 'create' ), true ) ) {
+					if ( $dry_run && in_array( $result['action'], [ 'assign', 'create' ], true ) ) {
 						$dryrun_cache[] = $result;
 					}
 				}
@@ -434,8 +434,8 @@ class MediaScannerService {
 				}
 
 				// Update progress.
-				$new_processed = $progress[ 'processed' ] + count( $batch_ids );
-				$all_results   = array_merge( $progress[ 'results' ] ?? array(), $batch_results );
+				$new_processed = $progress['processed'] + count( $batch_ids );
+				$all_results   = array_merge( $progress['results'] ?? [], $batch_results );
 
 				// Keep only last 100 results in progress for memory efficiency.
 				if ( count( $all_results ) > 100 ) {
@@ -443,21 +443,21 @@ class MediaScannerService {
 				}
 
 				$this->update_progress(
-					array(
+					[
 						'processed'   => $new_processed,
 						'results'     => $all_results,
-						'token_usage' => array(
+						'token_usage' => [
 							'prompt_tokens'     => ( $progress['token_usage']['prompt_tokens'] ?? 0 ) + $batch_token_usage['prompt_tokens'],
 							'completion_tokens' => ( $progress['token_usage']['completion_tokens'] ?? 0 ) + $batch_token_usage['completion_tokens'],
 							'total_tokens'      => ( $progress['token_usage']['total_tokens'] ?? 0 ) + $batch_token_usage['total_tokens'],
-						),
+						],
 						'cache_hits'  => ( $progress['cache_hits'] ?? 0 ) + $batch_cache_hits,
-					)
+					]
 				);
 
 				// Check for cancellation before scheduling next batch.
 				$final_progress = $this->get_progress();
-				if ( 'running' !== $final_progress[ 'status' ] ) {
+				if ( 'running' !== $final_progress['status'] ) {
 					// Scan was cancelled, don't schedule next batch.
 					return;
 				}
@@ -465,11 +465,11 @@ class MediaScannerService {
 				// Schedule next batch.
 				if ( ! $this->schedule_single_action(
 					'vmfa_process_media_batch',
-					array(
+					[
 						'batch_number' => $batch_number + 1,
 						'batch_size'   => $batch_size,
 						'dry_run'      => $dry_run,
-					)
+					]
 				) ) {
 					$this->mark_scan_error( __( 'Unable to schedule next batch. Please ensure WP-Cron is enabled or install Action Scheduler.', 'vmfa-ai-organizer' ) );
 				}
@@ -485,7 +485,7 @@ class MediaScannerService {
 	public function apply_assignments(): void {
 		$this->with_scan_locale(
 			function (): void {
-				$pending_results = get_option( self::PENDING_RESULTS_OPTION, array() );
+				$pending_results = get_option( self::PENDING_RESULTS_OPTION, [] );
 
 				$applied = 0;
 				$failed  = 0;
@@ -501,17 +501,17 @@ class MediaScannerService {
 
 				// Update progress with application results.
 				$this->update_progress(
-					array(
+					[
 						'applied' => $applied,
 						'failed'  => $failed,
-					)
+					]
 				);
 
 				// Clean up pending results.
 				delete_option( self::PENDING_RESULTS_OPTION );
 
 				// Schedule finalization.
-				if ( ! $this->schedule_single_action( 'vmfa_finalize_scan', array() ) ) {
+				if ( ! $this->schedule_single_action( 'vmfa_finalize_scan', [] ) ) {
 					$this->mark_scan_error( __( 'Unable to schedule scan finalization. Please ensure WP-Cron is enabled or install Action Scheduler.', 'vmfa-ai-organizer' ) );
 				}
 			}
@@ -527,13 +527,13 @@ class MediaScannerService {
 	 * @return array{success: bool, message: string, applied?: int, failed?: int}
 	 */
 	public function apply_cached_results( string $mode ): array {
-		$cached_results = get_option( self::DRYRUN_CACHE_OPTION, array() );
+		$cached_results = get_option( self::DRYRUN_CACHE_OPTION, [] );
 
 		if ( empty( $cached_results ) ) {
-			return array(
+			return [
 				'success' => false,
 				'message' => __( 'No cached dry-run results found. Please run a preview first.', 'vmfa-ai-organizer' ),
-			);
+			];
 		}
 
 		$already_running_error = $this->get_already_running_error();
@@ -542,10 +542,10 @@ class MediaScannerService {
 		}
 
 		if ( ! $this->is_valid_mode( $mode ) ) {
-			return array(
+			return [
 				'success' => false,
 				'message' => __( 'Invalid scan mode.', 'vmfa-ai-organizer' ),
-			);
+			];
 		}
 
 		$this->run_reorganize_all_preflight_for_apply_cached( $mode );
@@ -554,7 +554,7 @@ class MediaScannerService {
 
 		$applied = 0;
 		$failed  = 0;
-		$results = array();
+		$results = [];
 
 		foreach ( $cached_results as $result ) {
 			$success   = $this->analysis_service->apply_result( $result );
@@ -574,14 +574,14 @@ class MediaScannerService {
 
 		// Update progress with final results.
 		$this->update_progress(
-			array(
+			[
 				'status'       => 'completed',
 				'processed'    => count( $cached_results ),
 				'results'      => $results,
 				'applied'      => $applied,
 				'failed'       => $failed,
 				'completed_at' => time(),
-			)
+			]
 		);
 
 		// Clean up cached results and temporary data.
@@ -597,7 +597,7 @@ class MediaScannerService {
 		 */
 		do_action( 'vmfa_cached_results_applied', $applied, $failed );
 
-		return array(
+		return [
 			'success' => true,
 			'message' => sprintf(
 				/* translators: 1: applied count, 2: failed count */
@@ -607,7 +607,7 @@ class MediaScannerService {
 			),
 			'applied' => $applied,
 			'failed'  => $failed,
-		);
+		];
 	}
 
 	/**
@@ -627,14 +627,14 @@ class MediaScannerService {
 	 */
 	private function get_already_running_error(): ?array {
 		$progress = $this->get_progress();
-		if ( 'running' !== ( $progress[ 'status' ] ?? '' ) ) {
+		if ( 'running' !== ( $progress['status'] ?? '' ) ) {
 			return null;
 		}
 
-		return array(
+		return [
 			'success' => false,
 			'message' => __( 'A scan is already in progress. Please wait for it to complete or cancel it.', 'vmfa-ai-organizer' ),
-		);
+		];
 	}
 
 	/**
@@ -661,24 +661,24 @@ class MediaScannerService {
 	 */
 	private function initialize_progress( string $mode, bool $dry_run, int $total ): void {
 		$this->update_progress(
-			array(
+			[
 				'status'       => 'running',
 				'mode'         => $mode,
 				'dry_run'      => $dry_run,
 				'locale'       => $this->get_current_scan_locale(),
 				'total'        => $total,
 				'processed'    => 0,
-				'results'      => array(),
-				'token_usage'  => array(
+				'results'      => [],
+				'token_usage'  => [
 					'prompt_tokens'     => 0,
 					'completion_tokens' => 0,
 					'total_tokens'      => 0,
-				),
+				],
 				'cache_hits'   => 0,
 				'started_at'   => time(),
 				'completed_at' => null,
 				'error'        => null,
-			)
+			]
 		);
 	}
 
@@ -697,13 +697,13 @@ class MediaScannerService {
 	 * @param string $mode       Scan mode.
 	 * @param bool   $dry_run    Whether this is a dry run.
 	 * @param int    $batch_size Batch size.
-	 * @return void
+	 * @return bool
 	 */
 	private function schedule_scan_start_actions( string $mode, bool $dry_run, int $batch_size ): bool {
 
 		// For reorganize_all mode, schedule folder cleanup first (only when not previewing).
 		if ( 'reorganize_all' === $mode && ! $dry_run ) {
-			return $this->schedule_single_action( 'vmfa_cleanup_folders', array() );
+			return $this->schedule_single_action( 'vmfa_cleanup_folders', [] );
 		}
 
 		return $this->schedule_first_batch( $dry_run, $batch_size );
@@ -714,16 +714,16 @@ class MediaScannerService {
 	 *
 	 * @param bool $dry_run    Whether this is a dry run.
 	 * @param int  $batch_size Batch size.
-	 * @return void
+	 * @return bool
 	 */
 	private function schedule_first_batch( bool $dry_run, int $batch_size ): bool {
 		return $this->schedule_single_action(
 			'vmfa_process_media_batch',
-			array(
+			[
 				'batch_number' => 0,
 				'batch_size'   => $batch_size,
 				'dry_run'      => $dry_run,
-			)
+			]
 		);
 	}
 
@@ -735,7 +735,7 @@ class MediaScannerService {
 	 */
 	private function schedule_completion( bool $dry_run ): void {
 		$hook = $dry_run ? 'vmfa_finalize_scan' : 'vmfa_apply_assignments';
-		if ( ! $this->schedule_single_action( $hook, array() ) ) {
+		if ( ! $this->schedule_single_action( $hook, [] ) ) {
 			$this->mark_scan_error( __( 'Unable to schedule scan completion. Please ensure WP-Cron is enabled or install Action Scheduler.', 'vmfa-ai-organizer' ) );
 		}
 	}
@@ -779,7 +779,7 @@ class MediaScannerService {
 	 * @return int
 	 */
 	public function get_cached_results_count(): int {
-		$cached = get_option( self::DRYRUN_CACHE_OPTION, array() );
+		$cached = get_option( self::DRYRUN_CACHE_OPTION, [] );
 		return count( $cached );
 	}
 
@@ -789,7 +789,7 @@ class MediaScannerService {
 	 * @return array
 	 */
 	public function get_cached_results(): array {
-		return get_option( self::DRYRUN_CACHE_OPTION, array() );
+		return get_option( self::DRYRUN_CACHE_OPTION, [] );
 	}
 
 	/**
@@ -803,10 +803,10 @@ class MediaScannerService {
 				$progress = $this->get_progress();
 
 				$this->update_progress(
-					array(
+					[
 						'status'       => 'completed',
 						'completed_at' => time(),
-					)
+					]
 				);
 
 				// Clean up temporary data.
@@ -815,7 +815,7 @@ class MediaScannerService {
 
 				// For successful reorganize_all, clean up backup after some time.
 				// Keep backup for manual restore if needed.
-	
+
 				/**
 				 * Fires when a scan is completed.
 				 *
@@ -834,19 +834,19 @@ class MediaScannerService {
 	public function cancel_scan(): array {
 		$progress = $this->get_progress();
 
-		if ( 'running' !== $progress[ 'status' ] ) {
-			return array(
+		if ( 'running' !== $progress['status'] ) {
+			return [
 				'success' => false,
 				'message' => __( 'No scan is currently running.', 'vmfa-ai-organizer' ),
-			);
+			];
 		}
 
 		// Unschedule all pending actions.
 		if ( $this->is_action_scheduler_available() ) {
-			\as_unschedule_all_actions( 'vmfa_process_media_batch', array(), 'vmfa-ai-organizer' );
-			\as_unschedule_all_actions( 'vmfa_apply_assignments', array(), 'vmfa-ai-organizer' );
-			\as_unschedule_all_actions( 'vmfa_finalize_scan', array(), 'vmfa-ai-organizer' );
-			\as_unschedule_all_actions( 'vmfa_cleanup_folders', array(), 'vmfa-ai-organizer' );
+			\as_unschedule_all_actions( 'vmfa_process_media_batch', [], 'vmfa-ai-organizer' );
+			\as_unschedule_all_actions( 'vmfa_apply_assignments', [], 'vmfa-ai-organizer' );
+			\as_unschedule_all_actions( 'vmfa_finalize_scan', [], 'vmfa-ai-organizer' );
+			\as_unschedule_all_actions( 'vmfa_cleanup_folders', [], 'vmfa-ai-organizer' );
 		}
 
 		// Also clear WP-Cron events (used when Action Scheduler isn't available).
@@ -860,20 +860,20 @@ class MediaScannerService {
 
 		// Update progress.
 		$this->update_progress(
-			array(
+			[
 				'status'       => 'cancelled',
 				'cancelled_at' => time(),
-			)
+			]
 		);
 
 		// Clean up.
 		delete_option( 'vmfa_scan_attachment_ids' );
 		delete_option( self::PENDING_RESULTS_OPTION );
 
-		return array(
+		return [
 			'success' => true,
 			'message' => __( 'Scan cancelled successfully.', 'vmfa-ai-organizer' ),
-		);
+		];
 	}
 
 	/**
@@ -892,18 +892,18 @@ class MediaScannerService {
 		$store = \ActionScheduler_Store::instance();
 
 		// Get all in-progress and pending actions for our group.
-		$statuses = array(
+		$statuses = [
 			\ActionScheduler_Store::STATUS_PENDING,
 			\ActionScheduler_Store::STATUS_RUNNING,
-		);
+		];
 
 		foreach ( $statuses as $status ) {
 			$action_ids = $store->query_actions(
-				array(
+				[
 					'group'    => 'vmfa-ai-organizer',
 					'status'   => $status,
 					'per_page' => 100,
-				)
+				]
 			);
 
 			foreach ( $action_ids as $action_id ) {
@@ -914,11 +914,11 @@ class MediaScannerService {
 
 		// Also clean up failed actions to start fresh.
 		$failed_action_ids = $store->query_actions(
-			array(
+			[
 				'group'    => 'vmfa-ai-organizer',
 				'status'   => \ActionScheduler_Store::STATUS_FAILED,
 				'per_page' => 100,
-			)
+			]
 		);
 
 		foreach ( $failed_action_ids as $action_id ) {
@@ -944,14 +944,14 @@ class MediaScannerService {
 	 * }
 	 */
 	public function get_progress(): array {
-		$defaults = array(
+		$defaults = [
 			'status'        => 'idle',
 			'mode'          => '',
 			'dry_run'       => false,
 			'locale'        => '',
 			'total'         => 0,
 			'processed'     => 0,
-			'results'       => array(),
+			'results'       => [],
 			'started_at'    => null,
 			'completed_at'  => null,
 			'current_item'  => null,
@@ -959,9 +959,9 @@ class MediaScannerService {
 			'applied'       => 0,
 			'failed'        => 0,
 			'error'         => null,
-		);
+		];
 
-		$progress = get_option( self::PROGRESS_OPTION, array() );
+		$progress = get_option( self::PROGRESS_OPTION, [] );
 
 		return wp_parse_args( $progress, $defaults );
 	}
@@ -986,14 +986,14 @@ class MediaScannerService {
 	public function reset_progress(): void {
 		update_option(
 			self::PROGRESS_OPTION,
-			array(
+			[
 				'status'    => 'idle',
 				'mode'      => '',
 				'dry_run'   => false,
 				'total'     => 0,
 				'processed' => 0,
-				'results'   => array(),
-			),
+				'results'   => [],
+			],
 			false
 		);
 	}

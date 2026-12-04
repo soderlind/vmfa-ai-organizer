@@ -41,15 +41,15 @@ class MediaScannerServiceTest extends BrainMonkeyTestCase {
 		Functions\when( 'get_option' )->alias(
 			static function ( $name, $default = false ) {
 				if ( 'vmfa_scan_attachment_ids' === $name ) {
-					return array();
+					return [];
 				}
 				if ( 'vmfa_scan_progress' === $name ) {
-					return array(
+					return [
 						'status'    => 'running',
 						'locale'    => 'nb_NO',
 						'processed' => 0,
-						'results'   => array(),
-					);
+						'results'   => [],
+					];
 				}
 				return $default;
 			}
@@ -69,14 +69,14 @@ class MediaScannerServiceTest extends BrainMonkeyTestCase {
 		Functions\when( 'get_option' )->alias(
 			static function ( $name, $default = false ) {
 				if ( 'vmfa_scan_attachment_ids' === $name ) {
-					return array();
+					return [];
 				}
 				if ( 'vmfa_scan_progress' === $name ) {
-					return array(
+					return [
 						'status'    => 'running',
 						'processed' => 0,
-						'results'   => array(),
-					);
+						'results'   => [],
+					];
 				}
 				return $default;
 			}

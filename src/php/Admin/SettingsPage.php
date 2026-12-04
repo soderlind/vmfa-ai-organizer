@@ -39,108 +39,108 @@ class SettingsPage {
 	 *
 	 * @var array<string, array{env: string, const: string, default: mixed}>
 	 */
-	private static array $config_map = array(
-		'ai_provider'       => array(
+	private static array $config_map = [
+		'ai_provider'       => [
 			'env'     => 'VMFA_AI_PROVIDER',
 			'const'   => 'VMFA_AI_PROVIDER',
 			'default' => '',
-		),
-		'openai_type'       => array(
+		],
+		'openai_type'       => [
 			'env'     => 'VMFA_AI_OPENAI_TYPE',
 			'const'   => 'VMFA_AI_OPENAI_TYPE',
 			'default' => 'openai',
-		),
-		'openai_key'        => array(
+		],
+		'openai_key'        => [
 			'env'     => 'VMFA_AI_OPENAI_KEY',
 			'const'   => 'VMFA_AI_OPENAI_KEY',
 			'default' => '',
-		),
-		'openai_model'      => array(
+		],
+		'openai_model'      => [
 			'env'     => 'VMFA_AI_OPENAI_MODEL',
 			'const'   => 'VMFA_AI_OPENAI_MODEL',
 			'default' => 'gpt-4o-mini',
-		),
-		'azure_endpoint'    => array(
+		],
+		'azure_endpoint'    => [
 			'env'     => 'VMFA_AI_AZURE_ENDPOINT',
 			'const'   => 'VMFA_AI_AZURE_ENDPOINT',
 			'default' => '',
-		),
-		'azure_api_version' => array(
+		],
+		'azure_api_version' => [
 			'env'     => 'VMFA_AI_AZURE_API_VERSION',
 			'const'   => 'VMFA_AI_AZURE_API_VERSION',
 			'default' => '2024-02-15-preview',
-		),
-		'anthropic_key'     => array(
+		],
+		'anthropic_key'     => [
 			'env'     => 'VMFA_AI_ANTHROPIC_KEY',
 			'const'   => 'VMFA_AI_ANTHROPIC_KEY',
 			'default' => '',
-		),
-		'anthropic_model'   => array(
+		],
+		'anthropic_model'   => [
 			'env'     => 'VMFA_AI_ANTHROPIC_MODEL',
 			'const'   => 'VMFA_AI_ANTHROPIC_MODEL',
 			'default' => 'claude-3-haiku-20240307',
-		),
-		'gemini_key'        => array(
+		],
+		'gemini_key'        => [
 			'env'     => 'VMFA_AI_GEMINI_KEY',
 			'const'   => 'VMFA_AI_GEMINI_KEY',
 			'default' => '',
-		),
-		'gemini_model'      => array(
+		],
+		'gemini_model'      => [
 			'env'     => 'VMFA_AI_GEMINI_MODEL',
 			'const'   => 'VMFA_AI_GEMINI_MODEL',
 			'default' => 'gemini-1.5-flash',
-		),
-		'ollama_url'        => array(
+		],
+		'ollama_url'        => [
 			'env'     => 'VMFA_AI_OLLAMA_URL',
 			'const'   => 'VMFA_AI_OLLAMA_URL',
 			'default' => 'http://localhost:11434',
-		),
-		'ollama_model'      => array(
+		],
+		'ollama_model'      => [
 			'env'     => 'VMFA_AI_OLLAMA_MODEL',
 			'const'   => 'VMFA_AI_OLLAMA_MODEL',
 			'default' => 'llama3.2-vision:latest',
-		),
-		'ollama_timeout'    => array(
+		],
+		'ollama_timeout'    => [
 			'env'     => 'VMFA_AI_OLLAMA_TIMEOUT',
 			'const'   => 'VMFA_AI_OLLAMA_TIMEOUT',
 			'default' => 120,
-		),
-		'grok_key'          => array(
+		],
+		'grok_key'          => [
 			'env'     => 'VMFA_AI_GROK_KEY',
 			'const'   => 'VMFA_AI_GROK_KEY',
 			'default' => '',
-		),
-		'grok_model'        => array(
+		],
+		'grok_model'        => [
 			'env'     => 'VMFA_AI_GROK_MODEL',
 			'const'   => 'VMFA_AI_GROK_MODEL',
 			'default' => 'grok-beta',
-		),
-		'exo_endpoint'      => array(
+		],
+		'exo_endpoint'      => [
 			'env'     => 'VMFA_AI_EXO_ENDPOINT',
 			'const'   => 'VMFA_AI_EXO_ENDPOINT',
 			'default' => '',
-		),
-		'exo_model'         => array(
+		],
+		'exo_model'         => [
 			'env'     => 'VMFA_AI_EXO_MODEL',
 			'const'   => 'VMFA_AI_EXO_MODEL',
 			'default' => 'llama-3.2-3b',
-		),
-		'max_folder_depth'  => array(
+		],
+		'max_folder_depth'  => [
 			'env'     => 'VMFA_AI_MAX_FOLDER_DEPTH',
 			'const'   => 'VMFA_AI_MAX_FOLDER_DEPTH',
 			'default' => 3,
-		),
-		'allow_new_folders' => array(
+		],
+		'allow_new_folders' => [
 			'env'     => 'VMFA_AI_ALLOW_NEW_FOLDERS',
 			'const'   => 'VMFA_AI_ALLOW_NEW_FOLDERS',
 			'default' => true,
-		),
-		'batch_size'        => array(
+		],
+		'batch_size'        => [
 			'env'     => 'VMFA_AI_BATCH_SIZE',
 			'const'   => 'VMFA_AI_BATCH_SIZE',
 			'default' => 20,
-		),
-	);
+		],
+	];
 
 	/**
 	 * Initialize the settings page.
@@ -151,18 +151,18 @@ class SettingsPage {
 		// Check if parent plugin supports tabs.
 		if ( $this->supports_parent_tabs() ) {
 			// Register as a tab in the parent plugin.
-			add_filter( 'vmfo_settings_tabs', array( $this, 'register_tab' ) );
-			add_action( 'vmfo_settings_enqueue_scripts', array( $this, 'enqueue_tab_scripts' ), 10, 2 );
+			add_filter( 'vmfo_settings_tabs', [ $this, 'register_tab' ] );
+			add_action( 'vmfo_settings_enqueue_scripts', [ $this, 'enqueue_tab_scripts' ], 10, 2 );
 		} else {
 			// Fall back to standalone menu.
-			add_action( 'admin_menu', array( $this, 'add_menu_page' ) );
-			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_scripts' ) );
+			add_action( 'admin_menu', [ $this, 'add_menu_page' ] );
+			add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_admin_scripts' ] );
 		}
 
-		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'admin_init', [ $this, 'register_settings' ] );
 
 		// Add admin notices for validation.
-		add_action( 'admin_notices', array( $this, 'show_admin_notices' ) );
+		add_action( 'admin_notices', [ $this, 'show_admin_notices' ] );
 	}
 
 	/**
@@ -182,15 +182,15 @@ class SettingsPage {
 	 * @return array Modified tabs array.
 	 */
 	public function register_tab( array $tabs ): array {
-		$tabs[ self::TAB_SLUG ] = array(
+		$tabs[ self::TAB_SLUG ] = [
 			'title'    => __( 'AI Organizer', 'vmfa-ai-organizer' ),
-			'callback' => array( $this, 'render_tab_content' ),
-			'subtabs'  => array(
+			'callback' => [ $this, 'render_tab_content' ],
+			'subtabs'  => [
 				'scanner'  => __( 'Media Scanner', 'vmfa-ai-organizer' ),
 				'settings' => __( 'Settings', 'vmfa-ai-organizer' ),
 				'provider' => __( 'AI Provider', 'vmfa-ai-organizer' ),
-			),
-		);
+			],
+		];
 		return $tabs;
 	}
 
@@ -265,7 +265,7 @@ class SettingsPage {
 	 * @param string $active_subtab The currently active subtab slug.
 	 * @return void
 	 */
-	public function enqueue_tab_scripts( string $active_tab, string $active_subtab ): void {
+	public function enqueue_tab_scripts( string $active_tab, string $active_subtab ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Signature dictated by the parent plugin hook.
 		if ( self::TAB_SLUG !== $active_tab ) {
 			return;
 		}
@@ -285,7 +285,7 @@ class SettingsPage {
 			__( 'AI Organizer', 'vmfa-ai-organizer' ),
 			'manage_options',
 			'vmfa-ai-organizer',
-			array( $this, 'render_settings_page' )
+			[ $this, 'render_settings_page' ]
 		);
 	}
 
@@ -324,7 +324,7 @@ class SettingsPage {
 			true
 		);
 
-		$style_deps = array( 'wp-components' );
+		$style_deps = [ 'wp-components' ];
 		if ( wp_style_is( 'vmfo-tokens', 'registered' ) ) {
 			$style_deps[] = 'vmfo-tokens';
 		}
@@ -339,13 +339,13 @@ class SettingsPage {
 		wp_localize_script(
 			'vmfa-ai-organizer-admin',
 			'vmfaAiOrganizer',
-			array(
+			[
 				'restUrl'    => rest_url( 'vmfa/v1/' ),
 				'nonce'      => wp_create_nonce( 'wp_rest' ),
 				'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
 				'adminNonce' => wp_create_nonce( 'vmfa_admin_nonce' ),
 				'providers'  => ProviderFactory::get_available_providers(),
-			)
+			]
 		);
 
 		wp_set_script_translations(
@@ -358,25 +358,27 @@ class SettingsPage {
 		wp_enqueue_script(
 			'vmfa-provider-refresh',
 			VMFA_AI_ORGANIZER_URL . 'src/js/settings-provider-refresh.js',
-			array(),
+			[],
 			VMFA_AI_ORGANIZER_VERSION,
-			array( 'in_footer' => true )
+			[ 'in_footer' => true ]
 		);
 
 		wp_add_inline_script(
 			'vmfa-provider-refresh',
-			'var vmfaProviderConfig = ' . wp_json_encode( array(
-				'nonce'          => wp_create_nonce( 'wp_rest' ),
-				'ollamaModelsUrl' => rest_url( 'vmfa/v1/ollama-models' ),
-				'exoHealthUrl'   => rest_url( 'vmfa/v1/exo-health' ),
-				'exoModelsUrl'   => rest_url( 'vmfa/v1/exo-models' ),
-				'i18n'           => array(
-					'enterOllamaUrl' => __( 'Please enter the Ollama URL first.', 'vmfa-ai-organizer' ),
-					'enterExoUrl'    => __( 'Please enter the Exo endpoint first.', 'vmfa-ai-organizer' ),
-					'noModels'       => __( '— No models available —', 'vmfa-ai-organizer' ),
-					'fetchFailed'    => __( 'Failed to fetch models:', 'vmfa-ai-organizer' ),
-				),
-			) ) . ';',
+			'var vmfaProviderConfig = ' . wp_json_encode(
+				[
+					'nonce'           => wp_create_nonce( 'wp_rest' ),
+					'ollamaModelsUrl' => rest_url( 'vmfa/v1/ollama-models' ),
+					'exoHealthUrl'    => rest_url( 'vmfa/v1/exo-health' ),
+					'exoModelsUrl'    => rest_url( 'vmfa/v1/exo-models' ),
+					'i18n'            => [
+						'enterOllamaUrl' => __( 'Please enter the Ollama URL first.', 'vmfa-ai-organizer' ),
+						'enterExoUrl'    => __( 'Please enter the Exo endpoint first.', 'vmfa-ai-organizer' ),
+						'noModels'       => __( '— No models available —', 'vmfa-ai-organizer' ),
+						'fetchFailed'    => __( 'Failed to fetch models:', 'vmfa-ai-organizer' ),
+					],
+				]
+			) . ';',
 			'before'
 		);
 	}
@@ -410,15 +412,15 @@ class SettingsPage {
 
 			<nav class="nav-tab-wrapper vmfa-nav-tabs">
 				<a href="<?php echo esc_url( add_query_arg( 'tab', 'scanner', remove_query_arg( 'tab' ) ) ); ?>" 
-				   class="nav-tab <?php echo 'scanner' === $active_tab ? 'nav-tab-active' : ''; ?>">
+					class="nav-tab <?php echo 'scanner' === $active_tab ? 'nav-tab-active' : ''; ?>">
 					<?php esc_html_e( 'Media Scanner', 'vmfa-ai-organizer' ); ?>
 				</a>
 				<a href="<?php echo esc_url( add_query_arg( 'tab', 'settings', remove_query_arg( 'tab' ) ) ); ?>" 
-				   class="nav-tab <?php echo 'settings' === $active_tab ? 'nav-tab-active' : ''; ?>">
+					class="nav-tab <?php echo 'settings' === $active_tab ? 'nav-tab-active' : ''; ?>">
 					<?php esc_html_e( 'Settings', 'vmfa-ai-organizer' ); ?>
 				</a>
 				<a href="<?php echo esc_url( add_query_arg( 'tab', 'provider', remove_query_arg( 'tab' ) ) ); ?>" 
-				   class="nav-tab <?php echo 'provider' === $active_tab ? 'nav-tab-active' : ''; ?>">
+					class="nav-tab <?php echo 'provider' === $active_tab ? 'nav-tab-active' : ''; ?>">
 					<?php esc_html_e( 'AI Provider', 'vmfa-ai-organizer' ); ?>
 				</a>
 			</nav>
@@ -439,25 +441,25 @@ class SettingsPage {
 		register_setting(
 			self::SETTINGS_GROUP,
 			self::OPTION_NAME,
-			array(
+			[
 				'type'              => 'array',
-				'sanitize_callback' => array( $this, 'sanitize_settings' ),
+				'sanitize_callback' => [ $this, 'sanitize_settings' ],
 				'default'           => $this->get_defaults(),
-			)
+			]
 		);
 
 		// AI Provider section.
 		add_settings_section(
 			'vmfa_ai_provider_section',
 			__( 'AI Provider', 'vmfa-ai-organizer' ),
-			array( $this, 'render_provider_section' ),
+			[ $this, 'render_provider_section' ],
 			'vmfa-ai-organizer-provider'
 		);
 
 		add_settings_field(
 			'ai_provider',
 			__( 'Provider', 'vmfa-ai-organizer' ),
-			array( $this, 'render_provider_field' ),
+			[ $this, 'render_provider_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section'
 		);
@@ -466,177 +468,177 @@ class SettingsPage {
 		add_settings_field(
 			'openai_type',
 			__( 'OpenAI Type', 'vmfa-ai-organizer' ),
-			array( $this, 'render_openai_type_field' ),
+			[ $this, 'render_openai_type_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section',
-			array(
+			[
 				'provider' => 'openai',
-			)
+			]
 		);
 
 		add_settings_field(
 			'openai_key',
 			__( 'API Key', 'vmfa-ai-organizer' ),
-			array( $this, 'render_api_key_field' ),
+			[ $this, 'render_api_key_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section',
-			array(
+			[
 				'key'      => 'openai_key',
 				'provider' => 'openai',
-			)
+			]
 		);
 
 		add_settings_field(
 			'openai_model',
 			__( 'Model / Deployment', 'vmfa-ai-organizer' ),
-			array( $this, 'render_openai_model_field' ),
+			[ $this, 'render_openai_model_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section',
-			array(
+			[
 				'key'      => 'openai_model',
 				'provider' => 'openai',
-			)
+			]
 		);
 
 		add_settings_field(
 			'azure_endpoint',
 			__( 'Azure Endpoint', 'vmfa-ai-organizer' ),
-			array( $this, 'render_azure_endpoint_field' ),
+			[ $this, 'render_azure_endpoint_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section',
-			array(
+			[
 				'provider' => 'openai',
-			)
+			]
 		);
 
 		add_settings_field(
 			'azure_api_version',
 			__( 'Azure API Version', 'vmfa-ai-organizer' ),
-			array( $this, 'render_azure_api_version_field' ),
+			[ $this, 'render_azure_api_version_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section',
-			array(
+			[
 				'provider' => 'openai',
-			)
+			]
 		);
 
 		// Anthropic settings.
 		add_settings_field(
 			'anthropic_key',
 			__( 'Anthropic API Key', 'vmfa-ai-organizer' ),
-			array( $this, 'render_api_key_field' ),
+			[ $this, 'render_api_key_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section',
-			array(
+			[
 				'key'      => 'anthropic_key',
 				'provider' => 'anthropic',
-			)
+			]
 		);
 
 		add_settings_field(
 			'anthropic_model',
 			__( 'Anthropic Model', 'vmfa-ai-organizer' ),
-			array( $this, 'render_model_field' ),
+			[ $this, 'render_model_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section',
-			array(
+			[
 				'key'      => 'anthropic_model',
 				'provider' => 'anthropic',
-			)
+			]
 		);
 
 		// Gemini settings.
 		add_settings_field(
 			'gemini_key',
 			__( 'Gemini API Key', 'vmfa-ai-organizer' ),
-			array( $this, 'render_api_key_field' ),
+			[ $this, 'render_api_key_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section',
-			array(
+			[
 				'key'      => 'gemini_key',
 				'provider' => 'gemini',
-			)
+			]
 		);
 
 		add_settings_field(
 			'gemini_model',
 			__( 'Gemini Model', 'vmfa-ai-organizer' ),
-			array( $this, 'render_model_field' ),
+			[ $this, 'render_model_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section',
-			array(
+			[
 				'key'      => 'gemini_model',
 				'provider' => 'gemini',
-			)
+			]
 		);
 
 		// Ollama settings.
 		add_settings_field(
 			'ollama_url',
 			__( 'Ollama URL', 'vmfa-ai-organizer' ),
-			array( $this, 'render_url_field' ),
+			[ $this, 'render_url_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section',
-			array(
+			[
 				'key'      => 'ollama_url',
 				'provider' => 'ollama',
-			)
+			]
 		);
 
 		add_settings_field(
 			'ollama_model',
 			__( 'Ollama Model', 'vmfa-ai-organizer' ),
-			array( $this, 'render_ollama_model_field' ),
+			[ $this, 'render_ollama_model_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section',
-			array(
+			[
 				'key'      => 'ollama_model',
 				'provider' => 'ollama',
-			)
+			]
 		);
 
 		add_settings_field(
 			'ollama_timeout',
 			__( 'Ollama Timeout', 'vmfa-ai-organizer' ),
-			array( $this, 'render_ollama_timeout_field' ),
+			[ $this, 'render_ollama_timeout_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section',
-			array(
+			[
 				'key'      => 'ollama_timeout',
 				'provider' => 'ollama',
-			)
+			]
 		);
 
 		// Grok settings.
 		add_settings_field(
 			'grok_key',
 			__( 'Grok API Key', 'vmfa-ai-organizer' ),
-			array( $this, 'render_api_key_field' ),
+			[ $this, 'render_api_key_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section',
-			array(
+			[
 				'key'      => 'grok_key',
 				'provider' => 'grok',
-			)
+			]
 		);
 
 		add_settings_field(
 			'grok_model',
 			__( 'Grok Model', 'vmfa-ai-organizer' ),
-			array( $this, 'render_model_field' ),
+			[ $this, 'render_model_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section',
-			array(
+			[
 				'key'      => 'grok_model',
 				'provider' => 'grok',
-			)
+			]
 		);
 
 		// Exo settings.
 		add_settings_field(
 			'exo_endpoint',
 			__( 'Exo Endpoint', 'vmfa-ai-organizer' ),
-			array( $this, 'render_exo_endpoint_field' ),
+			[ $this, 'render_exo_endpoint_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section'
 		);
@@ -644,7 +646,7 @@ class SettingsPage {
 		add_settings_field(
 			'exo_model',
 			__( 'Exo Model', 'vmfa-ai-organizer' ),
-			array( $this, 'render_exo_model_field' ),
+			[ $this, 'render_exo_model_field' ],
 			'vmfa-ai-organizer-provider',
 			'vmfa_ai_provider_section'
 		);
@@ -653,14 +655,14 @@ class SettingsPage {
 		add_settings_section(
 			'vmfa_organization_section',
 			__( 'Organization Settings', 'vmfa-ai-organizer' ),
-			array( $this, 'render_organization_section' ),
+			[ $this, 'render_organization_section' ],
 			'vmfa-ai-organizer-settings'
 		);
 
 		add_settings_field(
 			'max_folder_depth',
 			__( 'Maximum Folder Depth', 'vmfa-ai-organizer' ),
-			array( $this, 'render_depth_field' ),
+			[ $this, 'render_depth_field' ],
 			'vmfa-ai-organizer-settings',
 			'vmfa_organization_section'
 		);
@@ -668,19 +670,19 @@ class SettingsPage {
 		add_settings_field(
 			'allow_new_folders',
 			__( 'Allow New Folders', 'vmfa-ai-organizer' ),
-			array( $this, 'render_checkbox_field' ),
+			[ $this, 'render_checkbox_field' ],
 			'vmfa-ai-organizer-settings',
 			'vmfa_organization_section',
-			array(
+			[
 				'key'         => 'allow_new_folders',
 				'description' => __( 'Allow AI to suggest creating new folders when no suitable existing folder is found.', 'vmfa-ai-organizer' ),
-			)
+			]
 		);
 
 		add_settings_field(
 			'batch_size',
 			__( 'Batch Size', 'vmfa-ai-organizer' ),
-			array( $this, 'render_batch_size_field' ),
+			[ $this, 'render_batch_size_field' ],
 			'vmfa-ai-organizer-settings',
 			'vmfa_organization_section'
 		);
@@ -710,7 +712,7 @@ class SettingsPage {
 		<?php
 		// Show WordPress AI Client notice when available but not already selected.
 		$current_provider = $this->get_settings()['ai_provider'] ?? '';
-		if ( ProviderFactory::is_wp_ai_available() && 'wordpress' !== $current_provider ) :
+		if ( ProviderFactory::is_wp_ai_available() && 'WordPress' !== $current_provider ) :
 			$connectors_url = admin_url( 'options-general.php?page=connectors-wp-admin' );
 			?>
 			<div class="notice notice-info inline vmfa-wp-ai-notice" style="margin: 12px 0; padding: 12px;">
@@ -748,10 +750,10 @@ class SettingsPage {
 	 * @return void
 	 */
 	public function render_provider_field(): void {
-		$settings   = $this->get_settings();
-		$value      = $settings['ai_provider'];
-		$providers  = ProviderFactory::get_available_providers();
-		$is_locked  = $this->is_setting_locked( 'ai_provider' );
+		$settings  = $this->get_settings();
+		$value     = $settings['ai_provider'];
+		$providers = ProviderFactory::get_available_providers();
+		$is_locked = $this->is_setting_locked( 'ai_provider' );
 
 		?>
 		<select 
@@ -769,7 +771,7 @@ class SettingsPage {
 		$this->render_locked_badge( 'ai_provider' );
 
 		// Show Connectors link when WordPress provider is selected.
-		if ( 'wordpress' === $value && ProviderFactory::is_wp_ai_available() ) :
+		if ( 'WordPress' === $value && ProviderFactory::is_wp_ai_available() ) :
 			$connectors_url = admin_url( 'options-general.php?page=connectors-wp-admin' );
 			?>
 			<p class="description vmfa-wordpress-provider-info" style="margin-top: 8px;">
@@ -1341,7 +1343,7 @@ class SettingsPage {
 	 * @return array<string, mixed>
 	 */
 	private function get_defaults(): array {
-		$defaults = array();
+		$defaults = [];
 
 		foreach ( self::$config_map as $key => $config ) {
 			$defaults[ $key ] = $config['default'];
@@ -1358,8 +1360,8 @@ class SettingsPage {
 	 */
 	public function sanitize_settings( array $input ): array {
 		// Start with existing settings to preserve values from other tabs.
-		$existing  = get_option( self::OPTION_NAME, array() );
-		$sanitized = is_array( $existing ) ? $existing : array();
+		$existing  = get_option( self::OPTION_NAME, [] );
+		$sanitized = is_array( $existing ) ? $existing : [];
 
 		// Provider.
 		if ( isset( $input['ai_provider'] ) ) {
@@ -1370,7 +1372,7 @@ class SettingsPage {
 		}
 
 		// API keys.
-		$key_fields = array( 'openai_key', 'anthropic_key', 'gemini_key', 'grok_key' );
+		$key_fields = [ 'openai_key', 'anthropic_key', 'gemini_key', 'grok_key' ];
 		foreach ( $key_fields as $field ) {
 			if ( isset( $input[ $field ] ) ) {
 				$sanitized[ $field ] = sanitize_text_field( $input[ $field ] );
@@ -1379,7 +1381,7 @@ class SettingsPage {
 
 		// OpenAI type (openai or azure).
 		if ( isset( $input['openai_type'] ) ) {
-			$sanitized['openai_type'] = in_array( $input['openai_type'], array( 'openai', 'azure' ), true )
+			$sanitized['openai_type'] = in_array( $input['openai_type'], [ 'openai', 'azure' ], true )
 				? $input['openai_type']
 				: 'openai';
 		}
@@ -1395,7 +1397,7 @@ class SettingsPage {
 		}
 
 		// Models.
-		$model_fields = array( 'openai_model', 'anthropic_model', 'gemini_model', 'ollama_model', 'grok_model', 'exo_model' );
+		$model_fields = [ 'openai_model', 'anthropic_model', 'gemini_model', 'ollama_model', 'grok_model', 'exo_model' ];
 		foreach ( $model_fields as $field ) {
 			if ( isset( $input[ $field ] ) ) {
 				$sanitized[ $field ] = sanitize_text_field( $input[ $field ] );
