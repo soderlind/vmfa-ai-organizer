@@ -3,25 +3,30 @@
  *
  * Reads configuration from window.vmfaProviderConfig.
  *
- * @package VmfaAiOrganizer
+ * @package
  * @since 1.1.1
  */
 ( function () {
-	var config = window.vmfaProviderConfig || {};
+	const config = window.vmfaProviderConfig || {};
 
 	// Ollama model refresh.
 	function refreshOllamaModels() {
-		var ollamaUrlField = document.getElementById( 'vmfa_ollama_url' );
-		var ollamaModelField = document.getElementById( 'vmfa_ollama_model' );
-		var ollamaRefreshBtn = document.getElementById(
-			'vmfa-ollama-refresh-models'
-		);
+		const ollamaUrlField = document.getElementById( 'vmfa_ollama_url' );
 
-		var endpoint = ollamaUrlField ? ollamaUrlField.value.trim() : '';
+		const endpoint = ollamaUrlField ? ollamaUrlField.value.trim() : '';
 		if ( ! endpoint ) {
-			alert( config.i18n.enterOllamaUrl || 'Please enter the Ollama URL first.' );
+			// eslint-disable-next-line no-alert -- Simple admin feedback.
+			window.alert(
+				config.i18n.enterOllamaUrl ||
+					'Please enter the Ollama URL first.'
+			);
 			return;
 		}
+
+		const ollamaModelField = document.getElementById( 'vmfa_ollama_model' );
+		const ollamaRefreshBtn = document.getElementById(
+			'vmfa-ollama-refresh-models'
+		);
 
 		if ( ollamaRefreshBtn ) {
 			ollamaRefreshBtn.disabled = true;
@@ -33,7 +38,7 @@
 				'Content-Type': 'application/json',
 				'X-WP-Nonce': config.nonce || '',
 			},
-			body: JSON.stringify( { endpoint: endpoint } ),
+			body: JSON.stringify( { endpoint } ),
 		} )
 			.then( function ( response ) {
 				return response.json();
@@ -44,17 +49,18 @@
 					Array.isArray( data.models ) &&
 					ollamaModelField
 				) {
-					var currentValue = ollamaModelField.value;
+					const currentValue = ollamaModelField.value;
 					ollamaModelField.innerHTML = '';
 
 					if ( data.models.length === 0 ) {
-						var opt = document.createElement( 'option' );
+						const opt = document.createElement( 'option' );
 						opt.value = '';
-						opt.textContent = config.i18n.noModels || '— No models available —';
+						opt.textContent =
+							config.i18n.noModels || '— No models available —';
 						ollamaModelField.appendChild( opt );
 					} else {
 						data.models.forEach( function ( model ) {
-							var opt = document.createElement( 'option' );
+							const opt = document.createElement( 'option' );
 							opt.value = model.id || model;
 							opt.textContent = model.name || model.id || model;
 							if ( opt.value === currentValue ) {
@@ -64,15 +70,18 @@
 						} );
 					}
 				} else if ( data.error ) {
-					alert(
-						( config.i18n.fetchFailed || 'Failed to fetch models:' ) +
+					// eslint-disable-next-line no-alert -- Simple admin feedback.
+					window.alert(
+						( config.i18n.fetchFailed ||
+							'Failed to fetch models:' ) +
 							' ' +
 							data.error
 					);
 				}
 			} )
 			.catch( function ( e ) {
-				alert(
+				// eslint-disable-next-line no-alert -- Simple admin feedback.
+				window.alert(
 					( config.i18n.fetchFailed || 'Failed to fetch models:' ) +
 						' ' +
 						e.message
@@ -87,12 +96,12 @@
 
 	// Exo health check.
 	function checkExoHealth() {
-		var exoEndpointField = document.getElementById( 'vmfa_exo_endpoint' );
-		var exoHealthIndicator = document.getElementById(
+		const exoEndpointField = document.getElementById( 'vmfa_exo_endpoint' );
+		const exoHealthIndicator = document.getElementById(
 			'vmfa-exo-health-indicator'
 		);
 
-		var endpoint = exoEndpointField ? exoEndpointField.value.trim() : '';
+		const endpoint = exoEndpointField ? exoEndpointField.value.trim() : '';
 		if ( ! endpoint ) {
 			if ( exoHealthIndicator ) {
 				exoHealthIndicator.textContent = '';
@@ -110,7 +119,7 @@
 				'Content-Type': 'application/json',
 				'X-WP-Nonce': config.nonce || '',
 			},
-			body: JSON.stringify( { endpoint: endpoint } ),
+			body: JSON.stringify( { endpoint } ),
 		} )
 			.then( function ( response ) {
 				return response.json();
@@ -128,22 +137,30 @@
 			.catch( function ( e ) {
 				if ( exoHealthIndicator ) {
 					exoHealthIndicator.textContent = '\u274C';
-					exoHealthIndicator.title = 'Connection failed: ' + e.message;
+					exoHealthIndicator.title =
+						'Connection failed: ' + e.message;
 				}
 			} );
 	}
 
 	// Exo model refresh.
 	function refreshExoModels() {
-		var exoEndpointField = document.getElementById( 'vmfa_exo_endpoint' );
-		var exoModelField = document.getElementById( 'vmfa_exo_model' );
-		var exoRefreshBtn = document.getElementById( 'vmfa-exo-refresh-models' );
+		const exoEndpointField = document.getElementById( 'vmfa_exo_endpoint' );
 
-		var endpoint = exoEndpointField ? exoEndpointField.value.trim() : '';
+		const endpoint = exoEndpointField ? exoEndpointField.value.trim() : '';
 		if ( ! endpoint ) {
-			alert( config.i18n.enterExoUrl || 'Please enter the Exo endpoint first.' );
+			// eslint-disable-next-line no-alert -- Simple admin feedback.
+			window.alert(
+				config.i18n.enterExoUrl ||
+					'Please enter the Exo endpoint first.'
+			);
 			return;
 		}
+
+		const exoModelField = document.getElementById( 'vmfa_exo_model' );
+		const exoRefreshBtn = document.getElementById(
+			'vmfa-exo-refresh-models'
+		);
 
 		if ( exoRefreshBtn ) {
 			exoRefreshBtn.disabled = true;
@@ -155,7 +172,7 @@
 				'Content-Type': 'application/json',
 				'X-WP-Nonce': config.nonce || '',
 			},
-			body: JSON.stringify( { endpoint: endpoint } ),
+			body: JSON.stringify( { endpoint } ),
 		} )
 			.then( function ( response ) {
 				return response.json();
@@ -166,17 +183,18 @@
 					Array.isArray( data.models ) &&
 					exoModelField
 				) {
-					var currentValue = exoModelField.value;
+					const currentValue = exoModelField.value;
 					exoModelField.innerHTML = '';
 
 					if ( data.models.length === 0 ) {
-						var opt = document.createElement( 'option' );
+						const opt = document.createElement( 'option' );
 						opt.value = '';
-						opt.textContent = config.i18n.noModels || '— No models available —';
+						opt.textContent =
+							config.i18n.noModels || '— No models available —';
 						exoModelField.appendChild( opt );
 					} else {
 						data.models.forEach( function ( model ) {
-							var opt = document.createElement( 'option' );
+							const opt = document.createElement( 'option' );
 							opt.value = model.id || model;
 							opt.textContent = model.name || model.id || model;
 							if ( opt.value === currentValue ) {
@@ -188,15 +206,18 @@
 
 					checkExoHealth();
 				} else if ( data.error ) {
-					alert(
-						( config.i18n.fetchFailed || 'Failed to fetch models:' ) +
+					// eslint-disable-next-line no-alert -- Simple admin feedback.
+					window.alert(
+						( config.i18n.fetchFailed ||
+							'Failed to fetch models:' ) +
 							' ' +
 							data.error
 					);
 				}
 			} )
 			.catch( function ( e ) {
-				alert(
+				// eslint-disable-next-line no-alert -- Simple admin feedback.
+				window.alert(
 					( config.i18n.fetchFailed || 'Failed to fetch models:' ) +
 						' ' +
 						e.message
@@ -210,11 +231,11 @@
 	}
 
 	// Bind event listeners.
-	var ollamaRefreshBtn = document.getElementById(
+	const ollamaRefreshBtn = document.getElementById(
 		'vmfa-ollama-refresh-models'
 	);
-	var exoCheckBtn = document.getElementById( 'vmfa-exo-check-connection' );
-	var exoRefreshBtn = document.getElementById( 'vmfa-exo-refresh-models' );
+	const exoCheckBtn = document.getElementById( 'vmfa-exo-check-connection' );
+	const exoRefreshBtn = document.getElementById( 'vmfa-exo-refresh-models' );
 
 	if ( ollamaRefreshBtn ) {
 		ollamaRefreshBtn.addEventListener( 'click', refreshOllamaModels );
