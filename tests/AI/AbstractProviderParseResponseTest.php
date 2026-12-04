@@ -11,10 +11,12 @@ namespace VmfaAiOrganizer\Tests\AI;
 
 use VmfaAiOrganizer\Tests\BrainMonkeyTestCase;
 use VmfaAiOrganizer\AI\AbstractProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * @covers \VmfaAiOrganizer\AI\AbstractProvider
+ * AbstractProvider::parse_response() test class.
  */
+#[CoversClass( AbstractProvider::class )]
 class AbstractProviderParseResponseTest extends BrainMonkeyTestCase {
 
 	/**
