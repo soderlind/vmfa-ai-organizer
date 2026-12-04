@@ -2,9 +2,9 @@
 Contributors: starter
 Donate link: https://developer.yoast.com/blog/real-world-implementation-of-wordpresss-plugin-dependencies-feature/
 Tags: media, folders, ai, organization, virtual folders
-Requires at least: 6.8
+Requires at least: 7.0
 Tested up to: 7.2
-Stable tag: 1.7.1
+Stable tag: 1.7.2
 Requires PHP: 8.3
 Requires Plugins: virtual-media-folders
 License: GPLv2 or later
@@ -59,7 +59,7 @@ The AI analyzes each image in this priority order:
 
 = Requirements =
 
-* WordPress 6.8 or higher
+* WordPress 7.0 or higher
 * PHP 8.3 or higher
 * [Virtual Media Folders](https://wordpress.org/plugins/virtual-media-folders/) plugin (required)
 
@@ -152,6 +152,10 @@ Use the "Reorganize All" scan mode. This removes all existing folder assignments
 
 
 == Changelog ==
+
+= 1.7.2 =
+* Changed: Minimum WordPress version is now 7.0.
+* Changed: Updated dependencies, including Action Scheduler 4.2, @wordpress/element 8, @wordpress/icons 15 and Pest 4.
 
 = 1.7.1 =
 * Changed: Tested up to WordPress 7.2.
