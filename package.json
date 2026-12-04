@@ -26,19 +26,22 @@
 	},
 	"devDependencies": {
 		"@testing-library/jest-dom": "^6.9.1",
-		"@testing-library/react": "^16.3.2",
-		"@vitejs/plugin-react": "^5.2.0",
+		"@testing-library/react": "^16.3.3",
+		"@vitejs/plugin-react": "^6.3.1",
 		"@wordpress/scripts": "^32.6.0",
-		"@wordpress/theme": "0.17.0",
+		"@wordpress/theme": "3.0.0",
 		"eslint": "^10.0.0",
 		"jsdom": "^29.0.2",
-		"vitest": "^4.1.4"
+		"vitest": "^4.1.12"
 	},
 	"dependencies": {
-		"@wordpress/api-fetch": "^7.43.0",
+		"@wordpress/api-fetch": "^7.57.0",
 		"@wordpress/components": "^36.1.0",
-		"@wordpress/element": "^6.43.0",
+		"@wordpress/element": "^8.8.0",
 		"@wordpress/i18n": "^6.16.0",
-		"@wordpress/icons": "^12.1.0"
+		"@wordpress/icons": "^15.5.0"
+	},
+	"overrides": {
+		"@wordpress/theme": "$@wordpress/theme"
 	}
 }
