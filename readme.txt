@@ -3,8 +3,8 @@ Contributors: starter
 Donate link: https://developer.yoast.com/blog/real-world-implementation-of-wordpresss-plugin-dependencies-feature/
 Tags: media, folders, ai, organization, virtual folders
 Requires at least: 6.8
-Tested up to: 7.1
-Stable tag: 1.7.0
+Tested up to: 7.2
+Stable tag: 1.7.1
 Requires PHP: 8.3
 Requires Plugins: virtual-media-folders
 License: GPLv2 or later
@@ -152,6 +152,9 @@ Use the "Reorganize All" scan mode. This removes all existing folder assignments
 
 
 == Changelog ==
+
+= 1.7.1 =
+* Changed: Tested up to WordPress 7.2.
 
 = 1.7.0 =
 * Changed: Styles use WordPress Design System tokens, so the UI follows WordPress 7 styling. On WordPress 6.8–6.9 with Virtual Media Folders 2.2.0+, the classic admin palette is used.
