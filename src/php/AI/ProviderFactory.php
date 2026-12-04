@@ -25,14 +25,14 @@ class ProviderFactory {
 	 *
 	 * @var array<string, class-string<ProviderInterface>>
 	 */
-	private static array $providers = array(
+	private static array $providers = [
 		'openai'    => OpenAIProvider::class,
 		'anthropic' => AnthropicProvider::class,
 		'gemini'    => GeminiProvider::class,
 		'ollama'    => OllamaProvider::class,
 		'grok'      => GrokProvider::class,
 		'exo'       => ExoProvider::class,
-	);
+	];
 
 	/**
 	 * Check if WordPress AI Client is available (WP 7.0+).
@@ -49,11 +49,11 @@ class ProviderFactory {
 	 * @return array<string, class-string<ProviderInterface>>
 	 */
 	private static function get_all_providers(): array {
-		$all_providers = array();
+		$all_providers = [];
 
 		// Add WordPress AI provider first when available.
 		if ( self::is_wp_ai_available() ) {
-			$all_providers[ 'wordpress' ] = WordPressAIProvider::class;
+			$all_providers['wordpress'] = WordPressAIProvider::class;
 		}
 
 		// Add all third-party providers.
@@ -72,7 +72,7 @@ class ProviderFactory {
 	public static function get_current_provider(): ?ProviderInterface {
 		// Check for CLI override first.
 		$provider_name = null;
-		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( \VmfaAiOrganizer\CLI\Commands::class) ) {
+		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( \VmfaAiOrganizer\CLI\Commands::class ) ) {
 			$provider_name = \VmfaAiOrganizer\CLI\Commands::get_override( 'ai_provider' );
 		}
 
@@ -108,7 +108,7 @@ class ProviderFactory {
 	 * @return array<string, string> Provider name => Display label.
 	 */
 	public static function get_available_providers(): array {
-		$providers     = array();
+		$providers     = [];
 		$all_providers = self::get_all_providers();
 
 		foreach ( $all_providers as $name => $class ) {
@@ -133,12 +133,12 @@ class ProviderFactory {
 	/**
 	 * Register a custom provider.
 	 *
-	 * @param string                         $name  Provider name.
-	 * @param class-string<ProviderInterface> $class Provider class.
+	 * @param string $name  Provider name.
+	 * @param string $class Provider class name (class-string<ProviderInterface>).
 	 * @return void
 	 */
-	public static function register_provider( string $name, string $class ): void {
-		if ( is_subclass_of( $class, ProviderInterface::class) ) {
+	public static function register_provider( string $name, string $class ): void { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.classFound -- Renaming would break named arguments in public API.
+		if ( is_subclass_of( $class, ProviderInterface::class ) ) {
 			self::$providers[ $name ] = $class;
 		}
 	}

@@ -32,7 +32,7 @@ class ExoController {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+		add_action( 'rest_api_init', [ $this, 'register_routes' ] );
 	}
 
 	/**
@@ -44,35 +44,35 @@ class ExoController {
 		register_rest_route(
 			$this->namespace,
 			'/exo-health',
-			array(
+			[
 				'methods'             => 'POST',
-				'callback'            => array( $this, 'check_health' ),
-				'permission_callback' => array( $this, 'check_permission' ),
-				'args'                => array(
-					'endpoint' => array(
+				'callback'            => [ $this, 'check_health' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+				'args'                => [
+					'endpoint' => [
 						'type'              => 'string',
 						'required'          => true,
 						'sanitize_callback' => 'esc_url_raw',
-					),
-				),
-			)
+					],
+				],
+			]
 		);
 
 		register_rest_route(
 			$this->namespace,
 			'/exo-models',
-			array(
+			[
 				'methods'             => 'POST',
-				'callback'            => array( $this, 'get_models' ),
-				'permission_callback' => array( $this, 'check_permission' ),
-				'args'                => array(
-					'endpoint' => array(
+				'callback'            => [ $this, 'get_models' ],
+				'permission_callback' => [ $this, 'check_permission' ],
+				'args'                => [
+					'endpoint' => [
 						'type'              => 'string',
 						'required'          => true,
 						'sanitize_callback' => 'esc_url_raw',
-					),
-				),
-			)
+					],
+				],
+			]
 		);
 	}
 
@@ -96,10 +96,10 @@ class ExoController {
 
 		if ( empty( $endpoint ) ) {
 			return new \WP_REST_Response(
-				array(
+				[
 					'status'  => 'error',
 					'message' => __( 'Endpoint is required.', 'vmfa-ai-organizer' ),
-				),
+				],
 				400
 			);
 		}
@@ -107,18 +107,18 @@ class ExoController {
 		$url      = rtrim( $endpoint, '/' ) . '/v1/models';
 		$response = wp_remote_get(
 			$url,
-			array(
-				'headers' => array( 'Content-Type' => 'application/json' ),
+			[
+				'headers' => [ 'Content-Type' => 'application/json' ],
 				'timeout' => 10,
-			)
+			]
 		);
 
 		if ( is_wp_error( $response ) ) {
 			return new \WP_REST_Response(
-				array(
+				[
 					'status'  => 'error',
 					'message' => $response->get_error_message(),
-				),
+				],
 				200
 			);
 		}
@@ -126,23 +126,23 @@ class ExoController {
 		$code = wp_remote_retrieve_response_code( $response );
 		if ( $code < 200 || $code >= 300 ) {
 			return new \WP_REST_Response(
-				array(
+				[
 					'status'  => 'error',
 					'message' => sprintf(
 						/* translators: %d: HTTP status code */
 						__( 'HTTP %d: Unable to connect to Exo', 'vmfa-ai-organizer' ),
 						$code
 					),
-				),
+				],
 				200
 			);
 		}
 
 		return new \WP_REST_Response(
-			array(
+			[
 				'status'  => 'ok',
 				'message' => __( 'Connected', 'vmfa-ai-organizer' ),
-			),
+			],
 			200
 		);
 	}
@@ -161,10 +161,10 @@ class ExoController {
 
 		if ( empty( $endpoint ) ) {
 			return new \WP_REST_Response(
-				array(
+				[
 					'error'  => __( 'Endpoint is required.', 'vmfa-ai-organizer' ),
-					'models' => array(),
-				),
+					'models' => [],
+				],
 				400
 			);
 		}
@@ -174,18 +174,18 @@ class ExoController {
 		// Fetch available models.
 		$models_response = wp_remote_get(
 			$base_url . '/v1/models',
-			array(
-				'headers' => array( 'Content-Type' => 'application/json' ),
+			[
+				'headers' => [ 'Content-Type' => 'application/json' ],
 				'timeout' => 10,
-			)
+			]
 		);
 
 		if ( is_wp_error( $models_response ) ) {
 			return new \WP_REST_Response(
-				array(
+				[
 					'error'  => $models_response->get_error_message(),
-					'models' => array(),
-				),
+					'models' => [],
+				],
 				200
 			);
 		}
@@ -193,14 +193,14 @@ class ExoController {
 		$code = wp_remote_retrieve_response_code( $models_response );
 		if ( $code < 200 || $code >= 300 ) {
 			return new \WP_REST_Response(
-				array(
+				[
 					'error'  => sprintf(
 						/* translators: %d: HTTP status code */
 						__( 'HTTP %d: Unable to fetch models', 'vmfa-ai-organizer' ),
 						$code
 					),
-					'models' => array(),
-				),
+					'models' => [],
+				],
 				200
 			);
 		}
@@ -208,31 +208,31 @@ class ExoController {
 		$body = wp_remote_retrieve_body( $models_response );
 		$data = json_decode( $body, true );
 
-		$models = array();
+		$models = [];
 
-		if ( isset( $data[ 'data' ] ) && is_array( $data[ 'data' ] ) ) {
+		if ( isset( $data['data'] ) && is_array( $data['data'] ) ) {
 			// OpenAI-compatible format.
-			foreach ( $data[ 'data' ] as $model ) {
-				if ( isset( $model[ 'id' ] ) ) {
-					$models[] = array(
-						'id'   => $model[ 'id' ],
-						'name' => $model[ 'id' ],
-					);
+			foreach ( $data['data'] as $model ) {
+				if ( isset( $model['id'] ) ) {
+					$models[] = [
+						'id'   => $model['id'],
+						'name' => $model['id'],
+					];
 				}
 			}
-		} elseif ( isset( $data[ 'models' ] ) && is_array( $data[ 'models' ] ) ) {
+		} elseif ( isset( $data['models'] ) && is_array( $data['models'] ) ) {
 			// Alternative format.
-			foreach ( $data[ 'models' ] as $model ) {
+			foreach ( $data['models'] as $model ) {
 				if ( is_string( $model ) ) {
-					$models[] = array(
+					$models[] = [
 						'id'   => $model,
 						'name' => $model,
-					);
-				} elseif ( isset( $model[ 'id' ] ) ) {
-					$models[] = array(
-						'id'   => $model[ 'id' ],
-						'name' => $model[ 'name' ] ?? $model[ 'id' ],
-					);
+					];
+				} elseif ( isset( $model['id'] ) ) {
+					$models[] = [
+						'id'   => $model['id'],
+						'name' => $model['name'] ?? $model['id'],
+					];
 				}
 			}
 		}
@@ -240,10 +240,10 @@ class ExoController {
 		// Try to get running models from /state endpoint (Exo-specific).
 		$state_response = wp_remote_get(
 			$base_url . '/state',
-			array(
-				'headers' => array( 'Content-Type' => 'application/json' ),
+			[
+				'headers' => [ 'Content-Type' => 'application/json' ],
 				'timeout' => 5,
-			)
+			]
 		);
 
 		if ( ! is_wp_error( $state_response ) && 200 === wp_remote_retrieve_response_code( $state_response ) ) {
@@ -251,19 +251,19 @@ class ExoController {
 			$state_data = json_decode( $state_body, true );
 
 			// If we have running models from state, filter to only show those.
-			if ( isset( $state_data[ 'running_models' ] ) && is_array( $state_data[ 'running_models' ] ) ) {
+			if ( isset( $state_data['running_models'] ) && is_array( $state_data['running_models'] ) ) {
 				$running_ids = array_map(
 					function ( $m ) {
-						return is_string( $m ) ? $m : ( $m[ 'id' ] ?? '' );
+						return is_string( $m ) ? $m : ( $m['id'] ?? '' );
 					},
-					$state_data[ 'running_models' ]
+					$state_data['running_models']
 				);
 
 				if ( ! empty( $running_ids ) ) {
 					$models = array_filter(
 						$models,
 						function ( $m ) use ( $running_ids ) {
-							return in_array( $m[ 'id' ], $running_ids, true );
+							return in_array( $m['id'], $running_ids, true );
 						}
 					);
 					$models = array_values( $models );
@@ -272,9 +272,9 @@ class ExoController {
 		}
 
 		return new \WP_REST_Response(
-			array(
+			[
 				'models' => $models,
-			),
+			],
 			200
 		);
 	}

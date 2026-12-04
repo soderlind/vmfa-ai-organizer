@@ -37,6 +37,13 @@ class ExoProvider extends AbstractProvider {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed>      $media_metadata    Media metadata.
+	 * @param array<string, int>        $folder_paths      Available folder paths mapped to term IDs.
+	 * @param int                       $max_depth         Maximum folder depth allowed.
+	 * @param bool                      $allow_new_folders Whether new folders can be proposed.
+	 * @param array<string, mixed>|null $image_data        Image data for vision analysis.
+	 * @param array<string>             $suggested_folders Folders already suggested in this scan session.
 	 */
 	public function analyze(
 		array $media_metadata,
@@ -44,16 +51,16 @@ class ExoProvider extends AbstractProvider {
 		int $max_depth,
 		bool $allow_new_folders,
 		?array $image_data = null,
-		array $suggested_folders = array()
+		array $suggested_folders = []
 	): array {
 		if ( ! $this->is_configured() ) {
-			return array(
+			return [
 				'action'          => 'skip',
 				'folder_id'       => null,
 				'new_folder_path' => null,
 				'confidence'      => 0.0,
 				'reason'          => __( 'Exo is not configured or not running.', 'vmfa-ai-organizer' ),
-			);
+			];
 		}
 
 		$base_url = $this->get_setting( 'exo_endpoint' ) ?: self::DEFAULT_URL;
@@ -70,8 +77,8 @@ class ExoProvider extends AbstractProvider {
 			$this->build_openai_compatible_chat_body( $model, $user_content, 500, 0.3 )
 		);
 
-		if ( ! $response[ 'success' ] ) {
-			return array(
+		if ( ! $response['success'] ) {
+			return [
 				'action'          => 'skip',
 				'folder_id'       => null,
 				'new_folder_path' => null,
@@ -79,12 +86,12 @@ class ExoProvider extends AbstractProvider {
 				'reason'          => sprintf(
 					/* translators: %s: error message */
 					__( 'Exo error: %s', 'vmfa-ai-organizer' ),
-					$response[ 'error' ]
+					$response['error']
 				),
-			);
+			];
 		}
 
-		$content = $response[ 'data' ][ 'choices' ][ 0 ][ 'message' ][ 'content' ] ?? '';
+		$content = $response['data']['choices'][0]['message']['content'] ?? '';
 
 		$result                = $this->parse_response( $content, $folder_paths );
 		$result['token_usage'] = $this->extract_token_usage( $response['data'] );
@@ -94,14 +101,16 @@ class ExoProvider extends AbstractProvider {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed> $settings Provider settings to test.
 	 */
 	public function test( array $settings ): ?string {
-		$base_url = $settings[ 'exo_endpoint' ] ?? self::DEFAULT_URL;
+		$base_url = $settings['exo_endpoint'] ?? self::DEFAULT_URL;
 
 		// Check if Exo is running.
 		$response = wp_remote_get(
 			rtrim( $base_url, '/' ) . '/v1/models',
-			array( 'timeout' => 5 )
+			[ 'timeout' => 5 ]
 		);
 
 		if ( is_wp_error( $response ) ) {
@@ -129,7 +138,7 @@ class ExoProvider extends AbstractProvider {
 		// Quick check if Exo is running.
 		$response = wp_remote_get(
 			rtrim( $base_url, '/' ) . '/v1/models',
-			array( 'timeout' => 2 )
+			[ 'timeout' => 2 ]
 		);
 
 		return ! is_wp_error( $response ) && 200 === wp_remote_retrieve_response_code( $response );
@@ -139,12 +148,12 @@ class ExoProvider extends AbstractProvider {
 	 * {@inheritDoc}
 	 */
 	public function get_available_models(): array {
-		return array(
+		return [
 			'llama-3.2-3b' => 'Llama 3.2 (3B)',
 			'llama-3.2-1b' => 'Llama 3.2 (1B)',
 			'llama-3.1-8b' => 'Llama 3.1 (8B)',
 			'mistral-7b'   => 'Mistral (7B)',
 			'deepseek-r1'  => 'DeepSeek R1',
-		);
+		];
 	}
 }

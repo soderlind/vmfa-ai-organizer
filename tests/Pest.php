@@ -20,7 +20,7 @@ use VmfaAiOrganizer\Tests\BrainMonkeyTestCase;
 |
 */
 
-pest()->extend( BrainMonkeyTestCase::class)->in( 'AI', 'Services' );
+pest()->extend( BrainMonkeyTestCase::class )->in( 'AI', 'Services' );
 
 /*
 |--------------------------------------------------------------------------
@@ -33,10 +33,14 @@ pest()->extend( BrainMonkeyTestCase::class)->in( 'AI', 'Services' );
 |
 */
 
-expect()->extend( 'toBeValidAIResponse', function () {
-	return $this->toBeArray()
+expect()->extend(
+	'toBeValidAIResponse',
+	function () {
+		// phpcs:ignore PHPCompatibility.FunctionDeclarations.NewClosure.ThisFoundOutsideClass -- Pest binds $this to the Expectation.
+		return $this->toBeArray()
 		->toHaveKey( 'folder' );
-} );
+	}
+);
 
 /*
 |--------------------------------------------------------------------------
@@ -57,7 +61,7 @@ expect()->extend( 'toBeValidAIResponse', function () {
  * @param string $mime     MIME type.
  * @return \stdClass Mock post object.
  */
-function createMockAttachment( int $id, string $filename = 'test.jpg', string $mime = 'image/jpeg' ): \stdClass {
+function createMockAttachment( int $id, string $filename = 'test.jpg', string $mime = 'image/jpeg' ): \stdClass { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid -- Pest helper naming.
 	$post                 = new \stdClass();
 	$post->ID             = $id;
 	$post->post_title     = pathinfo( $filename, PATHINFO_FILENAME );

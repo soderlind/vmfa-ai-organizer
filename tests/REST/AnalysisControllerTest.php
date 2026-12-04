@@ -32,15 +32,15 @@ namespace VmfaAiOrganizer\Tests\REST {
 	class AnalysisControllerTest extends BrainMonkeyTestCase {
 
 		public function test_register_routes_mode_enum_matches_scanner_modes(): void {
-			$calls = array();
+			$calls = [];
 
 			Functions\when( 'register_rest_route' )->alias(
 				static function ( $namespace, $route, $args ) use ( &$calls ) {
-					$calls[] = array(
+					$calls[] = [
 						'namespace' => $namespace,
 						'route'     => $route,
 						'args'      => $args,
-					);
+					];
 					return true;
 				}
 			);
@@ -56,19 +56,24 @@ namespace VmfaAiOrganizer\Tests\REST {
 			$this->assertNotNull( $scan_call, 'Expected /scan route to be registered.' );
 			$this->assertNotNull( $apply_call, 'Expected /scan/apply-cached route to be registered.' );
 
-			$scan_mode_enum = $scan_call[ 'args' ][ 0 ][ 'args' ][ 'mode' ][ 'enum' ] ?? null;
+			$scan_mode_enum = $scan_call['args'][0]['args']['mode']['enum'] ?? null;
 			$this->assertSame( $expected_modes, $scan_mode_enum );
 
-			$apply_mode_enum = $apply_call[ 'args' ][ 0 ][ 'args' ][ 'mode' ][ 'enum' ] ?? null;
+			$apply_mode_enum = $apply_call['args'][0]['args']['mode']['enum'] ?? null;
 			$this->assertSame( $expected_modes, $apply_mode_enum );
 		}
 
 		/**
-		 * @param array<int, array{namespace: mixed, route: mixed, args: mixed}> $calls
+		 * Find a recorded register_rest_route() call.
+		 *
+		 * @param array<int, array<string, mixed>> $calls     Recorded calls.
+		 * @param string                           $namespace Route namespace.
+		 * @param string                           $route     Route path.
+		 * @return array|null
 		 */
 		private function find_route_call( array $calls, string $namespace, string $route ): ?array {
 			foreach ( $calls as $call ) {
-				if ( $call[ 'namespace' ] === $namespace && $call[ 'route' ] === $route ) {
+				if ( $call['namespace'] === $namespace && $call['route'] === $route ) {
 					return $call;
 				}
 			}

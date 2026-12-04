@@ -50,14 +50,14 @@ class OpenAIProvider extends AbstractProvider {
 		$type = $this->get_setting( 'openai_type' ) ?: 'openai';
 
 		if ( 'azure' === $type ) {
-			return array(
+			return [
 				'api-key' => $api_key,
-			);
+			];
 		}
 
-		return array(
+		return [
 			'Authorization' => "Bearer {$api_key}",
-		);
+		];
 	}
 
 	/**
@@ -76,6 +76,13 @@ class OpenAIProvider extends AbstractProvider {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed>      $media_metadata    Media metadata.
+	 * @param array<string, int>        $folder_paths      Available folder paths mapped to term IDs.
+	 * @param int                       $max_depth         Maximum folder depth allowed.
+	 * @param bool                      $allow_new_folders Whether new folders can be proposed.
+	 * @param array<string, mixed>|null $image_data        Image data for vision analysis.
+	 * @param array<string>             $suggested_folders Folders already suggested in this scan session.
 	 */
 	public function analyze(
 		array $media_metadata,
@@ -83,16 +90,16 @@ class OpenAIProvider extends AbstractProvider {
 		int $max_depth,
 		bool $allow_new_folders,
 		?array $image_data = null,
-		array $suggested_folders = array()
+		array $suggested_folders = []
 	): array {
 		if ( ! $this->is_configured() ) {
-			return array(
+			return [
 				'action'          => 'skip',
 				'folder_id'       => null,
 				'new_folder_path' => null,
 				'confidence'      => 0.0,
 				'reason'          => __( 'OpenAI API key not configured.', 'vmfa-ai-organizer' ),
-			);
+			];
 		}
 
 		$api_key = $this->get_setting( 'openai_key' );
@@ -113,8 +120,8 @@ class OpenAIProvider extends AbstractProvider {
 			$this->get_headers( $api_key )
 		);
 
-		if ( ! $response[ 'success' ] ) {
-			return array(
+		if ( ! $response['success'] ) {
+			return [
 				'action'          => 'skip',
 				'folder_id'       => null,
 				'new_folder_path' => null,
@@ -122,12 +129,12 @@ class OpenAIProvider extends AbstractProvider {
 				'reason'          => sprintf(
 					/* translators: %s: error message */
 					__( 'OpenAI API error: %s', 'vmfa-ai-organizer' ),
-					$response[ 'error' ]
+					$response['error']
 				),
-			);
+			];
 		}
 
-		$content = $response[ 'data' ][ 'choices' ][ 0 ][ 'message' ][ 'content' ] ?? '';
+		$content = $response['data']['choices'][0]['message']['content'] ?? '';
 
 		$result                = $this->parse_response( $content, $folder_paths );
 		$result['token_usage'] = $this->extract_token_usage( $response['data'] );
@@ -139,18 +146,20 @@ class OpenAIProvider extends AbstractProvider {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed> $settings Provider settings to test.
 	 */
 	public function test( array $settings ): ?string {
-		$api_key = $settings[ 'openai_key' ] ?? '';
-		$model   = $settings[ 'openai_model' ] ?? 'gpt-4o-mini';
-		$type    = $settings[ 'openai_type' ] ?? 'openai';
+		$api_key = $settings['openai_key'] ?? '';
+		$model   = $settings['openai_model'] ?? 'gpt-4o-mini';
+		$type    = $settings['openai_type'] ?? 'openai';
 
 		if ( empty( $api_key ) ) {
 			return __( 'API key is required.', 'vmfa-ai-organizer' );
 		}
 
 		if ( 'azure' === $type ) {
-			$endpoint = $settings[ 'azure_endpoint' ] ?? '';
+			$endpoint = $settings['azure_endpoint'] ?? '';
 			if ( empty( $endpoint ) ) {
 				return __( 'Azure endpoint is required.', 'vmfa-ai-organizer' );
 			}
@@ -158,32 +167,32 @@ class OpenAIProvider extends AbstractProvider {
 				return __( 'Azure deployment name is required.', 'vmfa-ai-organizer' );
 			}
 
-			$api_version = $settings[ 'azure_api_version' ] ?? '2024-02-15-preview';
+			$api_version = $settings['azure_api_version'] ?? '2024-02-15-preview';
 			$url         = rtrim( $endpoint, '/' ) . '/openai/deployments/' . $model . '/chat/completions?api-version=' . $api_version;
-			$headers     = array( 'api-key' => $api_key );
+			$headers     = [ 'api-key' => $api_key ];
 		} else {
 			$url     = self::API_URL;
-			$headers = array( 'Authorization' => "Bearer {$api_key}" );
+			$headers = [ 'Authorization' => "Bearer {$api_key}" ];
 		}
 
-		$body = array(
-			'messages'   => array(
-				array(
+		$body = [
+			'messages'   => [
+				[
 					'role'    => 'user',
 					'content' => 'Say "OK" if you can read this.',
-				),
-			),
+				],
+			],
 			'max_tokens' => 10,
-		);
+		];
 
 		if ( 'openai' === $type ) {
-			$body[ 'model' ] = $model;
+			$body['model'] = $model;
 		}
 
 		$response = $this->make_request( $url, $body, $headers );
 
-		if ( ! $response[ 'success' ] ) {
-			return $response[ 'error' ];
+		if ( ! $response['success'] ) {
+			return $response['error'];
 		}
 
 		return null;
@@ -212,11 +221,11 @@ class OpenAIProvider extends AbstractProvider {
 	 * {@inheritDoc}
 	 */
 	public function get_available_models(): array {
-		return array(
+		return [
 			'gpt-4o-mini'   => 'GPT-4o Mini (Fast, Affordable)',
 			'gpt-4o'        => 'GPT-4o (Balanced)',
 			'gpt-4-turbo'   => 'GPT-4 Turbo (Powerful)',
 			'gpt-3.5-turbo' => 'GPT-3.5 Turbo (Budget)',
-		);
+		];
 	}
 }

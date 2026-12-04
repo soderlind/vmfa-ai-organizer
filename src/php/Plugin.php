@@ -60,12 +60,16 @@ final class Plugin extends AbstractPlugin {
 	 */
 	private ?MediaScannerService $scanner_service = null;
 
-	/** @inheritDoc */
+	/**
+	 * {@inheritDoc}
+	 */
 	protected function get_text_domain(): string {
 		return 'vmfa-ai-organizer';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * {@inheritDoc}
+	 */
 	protected function get_plugin_file(): string {
 		return VMFA_AI_ORGANIZER_FILE;
 	}
@@ -108,7 +112,7 @@ final class Plugin extends AbstractPlugin {
 		}
 
 		// REST API hooks.
-		add_action( 'rest_api_init', array( $this->rest_controller, 'register_routes' ) );
+		add_action( 'rest_api_init', [ $this->rest_controller, 'register_routes' ] );
 		$this->exo_controller->register();
 		$this->ollama_controller->register();
 
@@ -116,7 +120,7 @@ final class Plugin extends AbstractPlugin {
 		$this->scanner_service->register_hooks();
 
 		// Enqueue admin assets.
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
+		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_admin_assets' ] );
 	}
 
 	/**
@@ -126,8 +130,8 @@ final class Plugin extends AbstractPlugin {
 	 */
 	protected function init_cli(): void {
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
-			\WP_CLI::add_command( 'vmfa-ai', Commands::class);
-			\WP_CLI::add_command( 'vmfa-ai scan', CLI\ScanCommands::class);
+			\WP_CLI::add_command( 'vmfa-ai', Commands::class );
+			\WP_CLI::add_command( 'vmfa-ai scan', CLI\ScanCommands::class );
 		}
 	}
 
@@ -148,21 +152,21 @@ final class Plugin extends AbstractPlugin {
 		if ( file_exists( $asset_file ) ) {
 			$asset = require $asset_file;
 		} else {
-			$asset = array(
-				'dependencies' => array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-api-fetch' ),
+			$asset = [
+				'dependencies' => [ 'wp-element', 'wp-components', 'wp-i18n', 'wp-api-fetch' ],
 				'version'      => VMFA_AI_ORGANIZER_VERSION,
-			);
+			];
 		}
 
 		wp_enqueue_script(
 			'vmfa-ai-organizer-admin',
 			VMFA_AI_ORGANIZER_URL . 'build/index.js',
-			$asset[ 'dependencies' ],
-			$asset[ 'version' ],
+			$asset['dependencies'],
+			$asset['version'],
 			true
 		);
 
-		$style_deps = array( 'wp-components' );
+		$style_deps = [ 'wp-components' ];
 		if ( wp_style_is( 'vmfo-tokens', 'registered' ) ) {
 			$style_deps[] = 'vmfo-tokens';
 		}
@@ -171,18 +175,18 @@ final class Plugin extends AbstractPlugin {
 			'vmfa-ai-organizer-admin',
 			VMFA_AI_ORGANIZER_URL . 'build/index.css',
 			$style_deps,
-			$asset[ 'version' ]
+			$asset['version']
 		);
 
 		wp_localize_script(
 			'vmfa-ai-organizer-admin',
 			'vmfaAiOrganizer',
-			array(
+			[
 				'restUrl'   => rest_url( 'vmfa/v1/' ),
 				'nonce'     => wp_create_nonce( 'wp_rest' ),
 				'settings'  => $this->get_settings(),
 				'hasBackup' => (bool) get_option( 'vmfo_reorganize_backup' ),
-			)
+			]
 		);
 
 		wp_set_script_translations(
@@ -198,7 +202,7 @@ final class Plugin extends AbstractPlugin {
 	 * @return array<string, mixed>
 	 */
 	public function get_settings(): array {
-		$defaults = array(
+		$defaults = [
 			'ai_provider'       => '',
 			'openai_key'        => '',
 			'openai_model'      => 'gpt-4o-mini',
@@ -216,9 +220,9 @@ final class Plugin extends AbstractPlugin {
 			'max_folder_depth'  => 3,
 			'allow_new_folders' => true,
 			'batch_size'        => 20,
-		);
+		];
 
-		$settings = get_option( 'vmfa_ai_organizer_settings', array() );
+		$settings = get_option( 'vmfa_ai_organizer_settings', [] );
 
 		return wp_parse_args( $settings, $defaults );
 	}
@@ -232,7 +236,7 @@ final class Plugin extends AbstractPlugin {
 	 * @param mixed  $default Default value.
 	 * @return mixed
 	 */
-	public function get_setting( string $key, mixed $default = null ): mixed {
+	public function get_setting( string $key, mixed $default = null ): mixed { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound -- Renaming would break named arguments in public API.
 		$const_name = 'VMFA_AI_' . strtoupper( $key );
 		$env_name   = 'VMFA_AI_' . strtoupper( $key );
 

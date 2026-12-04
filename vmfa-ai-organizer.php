@@ -53,7 +53,7 @@ function init(): void {
 	}
 
 	// Update checker via GitHub releases.
-	if ( ! class_exists( \Soderlind\WordPress\GitHubUpdater::class) ) {
+	if ( ! class_exists( \Soderlind\WordPress\GitHubUpdater::class ) ) {
 		require_once __DIR__ . '/class-github-updater.php';
 	}
 	\Soderlind\WordPress\GitHubUpdater::init(
@@ -98,12 +98,12 @@ function activate(): void {
 	if ( false === get_option( 'vmfa_ai_organizer_settings' ) ) {
 		update_option(
 			'vmfa_ai_organizer_settings',
-			array(
+			[
 				'ai_provider'       => '',
 				'max_folder_depth'  => 3,
 				'allow_new_folders' => false,
 				'batch_size'        => 20,
-			)
+			]
 		);
 	}
 
@@ -111,13 +111,13 @@ function activate(): void {
 	if ( false === get_option( 'vmfa_scan_progress' ) ) {
 		update_option(
 			'vmfa_scan_progress',
-			array(
+			[
 				'status'    => 'idle',
 				'mode'      => '',
 				'total'     => 0,
 				'processed' => 0,
-				'results'   => array(),
-			)
+				'results'   => [],
+			]
 		);
 	}
 }
@@ -140,13 +140,13 @@ function deactivate(): void {
 	// Reset scan progress.
 	update_option(
 		'vmfa_scan_progress',
-		array(
+		[
 			'status'    => 'idle',
 			'mode'      => '',
 			'total'     => 0,
 			'processed' => 0,
-			'results'   => array(),
-		)
+			'results'   => [],
+		]
 	);
 }
 

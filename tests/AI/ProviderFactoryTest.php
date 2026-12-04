@@ -23,7 +23,7 @@ class ProviderFactoryTest extends BrainMonkeyTestCase {
 	 */
 	public function test_get_available_providers(): void {
 		// Mock get_option for settings lookup.
-		Functions\when( 'get_option' )->justReturn( array() );
+		Functions\when( 'get_option' )->justReturn( [] );
 
 		$factory   = new ProviderFactory();
 		$providers = $factory->get_available_providers();
